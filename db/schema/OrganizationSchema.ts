@@ -1,0 +1,30 @@
+import mongoose, { Schema, model } from 'mongoose';
+
+const OrganizationSchema = new Schema({
+    orgName: {
+        type: String,
+        required: true,
+        trim: true
+    },
+    orgEmail: {
+        type: String,
+        required: true,
+        unique: true, // Ensure emails are unique
+        lowercase: true,
+        trim: true
+    },
+    orgWebsite: {
+        type: String,
+        trim: true
+    },
+    orgPhone: {
+        type: String,
+        trim: true
+    },
+    orgPassword: {
+        type: String,
+        required: true
+    }
+});
+
+export const Organization = mongoose.models.Organization || model('Organization', OrganizationSchema);

@@ -1,0 +1,14 @@
+{
+    "quality":"",
+    "design":"",
+    "groundcolor":"",
+    "bordercolor":"",
+    "carpetshape":["circluar", "rectangle", "square"],
+    "carpetsize": {
+        "width": 100, 
+        "height": 100
+    },
+    "woolenyarn": "",
+    "rate":["USD", "EURO", "POUND", "INR"],
+    "carpetPic":"img.png"
+}
