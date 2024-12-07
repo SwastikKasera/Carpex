@@ -24,10 +24,10 @@ const BuyerSchema = new Schema({
     address: {
         type: String,
     },
-    agentId:{
+    agentIds:[{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Agent',
-    },
+    }],
     orgId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Organization',

@@ -1,14 +1,11 @@
 {
-    "quality":"",
-    "design":"",
-    "groundcolor":"",
-    "bordercolor":"",
-    "carpetshape":["circluar", "rectangle", "square"],
-    "carpetsize": {
-        "width": 100, 
-        "height": 100
-    },
-    "woolenyarn": "",
-    "rate":["USD", "EURO", "POUND", "INR"],
-    "carpetPic":"img.png"
+  "buyers": [
+    {
+      "675331320eac243b3398bfb2": {
+        "email": ["", 1],
+        "agent": [0]
+      }
+    }
+  ],
+  "orgID": "6748b23a924072f609f97197"
 }

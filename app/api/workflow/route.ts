@@ -1,0 +1,53 @@
+import { NextRequest, NextResponse } from "next/server";
+import { Workflow } from "@/db/schema/WorkflowSchema";
+import connectDB from "@/db/connection";
+import { z } from "zod";
+import { initializePulseCron } from "@/utils/pulsecron";
+import { Buyers } from "@/db/schema/BuyerSchema";
+
+const workflowZod = z.object({
+    orgId: z.string(),
+    name: z.string(),
+    buyerData: z.array(z.object({
+        buyerEmail: z.array(z.string()),
+        buyerId: z.string(),
+        agentId: z.string(),
+        agentEmail: z.array(z.string())
+    })),
+    addAgentInCc: z.boolean(),
+    scheduleDate: z.string(),
+    scheduleTime: z.string(),
+    emailTemplateId: z.string(),
+    followUp: z.array(z.object({
+        type: z.enum(["mail_seen", "mail_not_seen","ppt_opened","ppt_not_opened"]),
+        emailTemplateId: z.string(),
+        timeStamp: z.string(),
+    })),
+    wantFollowUp: z.boolean(),
+    _id: z.string().optional(),
+});
+
+export async function GET(request: NextRequest) {
+    return NextResponse.json({ msg: "Hello, world!", success: true }, { status: 200 });
+}
+
+export async function POST(request: NextRequest) {
+    const body = await request.json();
+    await connectDB();
+    const parsedBody = workflowZod.safeParse(body);
+    if (!parsedBody.success) {
+        return NextResponse.json({ msg: "Invalid request body", success: false, error: parsedBody.error }, { status: 400 });
+    }
+    const saveData = new Workflow(parsedBody.data);
+    await saveData.save();
+
+    const { scheduleDate, scheduleTime } = parsedBody.data;
+    const jobTime = new Date(`${scheduleDate}T${scheduleTime}`);
+
+    const pulsecron = await initializePulseCron();
+    const job = await pulsecron.schedule("now", "start-workflow", { workflowData: parsedBody.data });
+    // const buyerIds = parsedBody.data.buyerIds
+    // const buyers = await Buyers.find({_id:{$in:buyerIds} ,orgId:parsedBody.data.orgId}).populate({path:"agentIds"});
+    
+    return NextResponse.json({ msg: "Workflow created successfully", success: true }, { status: 200 });
+}

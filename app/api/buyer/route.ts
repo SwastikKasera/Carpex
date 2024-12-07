@@ -12,7 +12,7 @@ const BuyerSchema = z.object({
     phone: z.string().optional(),
     contactPerson: z.string().optional(),
     address: z.string().optional(),
-    agentId: z.string().optional(),
+    agentIds: z.array(z.string()) || [],
     orgId: z.string()
 });
 
@@ -44,11 +44,12 @@ export async function POST(req: NextRequest) {
     try {
         const body = await req.json();
         const parsedBody = BuyerSchema.parse(body);
-
+        
         await connectDB();
-
+        
         const buyer = new Buyers(parsedBody);
         await buyer.save();
+        console.log("buyer saved",buyer);
 
         return NextResponse.json({ message: "Buyer created successfully" }, { status: 200 });
     } catch (error: any) {

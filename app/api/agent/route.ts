@@ -1,4 +1,5 @@
 import { Agents } from "@/db/schema/AgentSchema";
+import { Buyers } from "@/db/schema/BuyerSchema";
 import connectDB from "@/db/connection";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -39,6 +40,14 @@ export async function POST(req: NextRequest) {
         await connectDB();
         const agent = new Agents(parsedBody.data);
         await agent.save();
+        // @ts-ignore
+        const buyers = await Buyers.find({_id: {$in: parsedBody.data.buyerIds}, orgId: parsedBody.data.orgId});
+        buyers.forEach((buyer: any) => {
+            buyer.agentIds.push(agent._id);
+            buyer.save();
+        });
+        console.log("buyers",buyers);
+        
         return NextResponse.json({ message: "Agent created successfully" }, { status: 200 });
     } catch (error) {
         return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 500 });

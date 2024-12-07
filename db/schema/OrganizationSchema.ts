@@ -9,7 +9,7 @@ const OrganizationSchema = new Schema({
     orgEmail: {
         type: String,
         required: true,
-        unique: true, // Ensure emails are unique
+        unique: true,
         lowercase: true,
         trim: true
     },
@@ -22,6 +22,10 @@ const OrganizationSchema = new Schema({
         trim: true
     },
     orgPassword: {
+        type: String,
+        required: true
+    },
+    emailToSend:{
         type: String,
         required: true
     }

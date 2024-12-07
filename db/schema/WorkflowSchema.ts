@@ -1,0 +1,56 @@
+import mongoose from 'mongoose';
+
+const WorkflowSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+  },
+  buyerData: {
+    type: [{
+      buyerEmail: [String],
+      buyerId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Buyer'
+      },
+      agentId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Agent'
+      },
+      agentEmail: [String]
+    }],
+    required: true,
+  },
+  addAgentInCc: {
+    type: Boolean,
+    default: false,
+  },
+  scheduleDate: {
+    type: Date,
+    required: true,
+  },
+  scheduleTime: {
+    type: String,
+    required: true,
+  },
+  emailTemplateId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'EmailTemplate',
+    required: true,
+  },
+  followUp: {
+    type: [mongoose.Schema.Types.Mixed],
+    default: [],
+    required: true,
+  },
+  wantFollowUp: {
+    type: Boolean,
+    default: false,
+  },
+  orgId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Organization',
+    required: true,
+  },
+}, { timestamps: true });
+
+export const Workflow = mongoose.models.Workflow || mongoose.model('Workflow', WorkflowSchema);
