@@ -19,7 +19,7 @@ const workflowZod = z.object({
     scheduleTime: z.string(),
     emailTemplateId: z.string(),
     followUp: z.array(z.object({
-        type: z.enum(["mail_seen", "mail_not_seen","ppt_opened","ppt_not_opened"]),
+        type: z.enum(["mail_seen", "mail_not_seen","attach_opened","attach_not_opened","conversational","promotional","other"]),
         emailTemplateId: z.string(),
         timeStamp: z.string(),
     })),
@@ -40,14 +40,14 @@ export async function POST(request: NextRequest) {
     }
     const saveData = new Workflow(parsedBody.data);
     await saveData.save();
-
+    console.log("saveData", saveData)
     const { scheduleDate, scheduleTime } = parsedBody.data;
     const jobTime = new Date(`${scheduleDate}T${scheduleTime}`);
 
     const pulsecron = await initializePulseCron();
-    const job = await pulsecron.schedule("now", "start-workflow", { workflowData: parsedBody.data });
-    // const buyerIds = parsedBody.data.buyerIds
-    // const buyers = await Buyers.find({_id:{$in:buyerIds} ,orgId:parsedBody.data.orgId}).populate({path:"agentIds"});
+    const job = await pulsecron.schedule("now", "start-workflow", { workflowData: saveData });
+
+    // await pulsecron.schedule("now", "follow-up", { followUpData: parsedBody.data.followUp, workflowId: saveData._id, orgId: parsedBody.data.orgId });
     
     return NextResponse.json({ msg: "Workflow created successfully", success: true }, { status: 200 });
 }
