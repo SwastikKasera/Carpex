@@ -1,5 +1,6 @@
 import React from "react"
 import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer"
+import { z } from "zod"
 
 // Define styles for the PDF
 const styles = StyleSheet.create({
@@ -102,7 +103,7 @@ const templateData = {
       color: "Beige/Green",
       woolen: "80%",
       cotton: "20%",
-      price: "$ 2.46",
+      price: "$ 2.46",  
       img1: "/obeetee-carpets.png",
       img2: "/obeetee-carpets.png",
     },
@@ -130,7 +131,7 @@ const Template1 = (templateData) => (
         <Text>Email: {templateData.companyEmail}</Text>
         <Text>{templateData.companyName}</Text>
       </View>
-      <Image src={designData.img1} style={styles.mainImg} />
+      <Image src={designData.carpetPic} style={styles.mainImg} />
       <Text style={styles.mainHeading}>Description</Text>
       <View style={styles.mainContainer}>
         <View style={styles.container}>
@@ -170,7 +171,7 @@ const Template1 = (templateData) => (
         </View>
       </View>
       <View style={styles.zoomDiv}>
-        <Image src={designData.img2} style={styles.zoomImg} />
+        <Image src={designData.carpetZoomPic} style={styles.zoomImg} />
       </View>
     </Page>
     ))}

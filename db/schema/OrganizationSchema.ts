@@ -28,6 +28,10 @@ const OrganizationSchema = new Schema({
     emailToSend:{
         type: String,
         required: true
+    },
+    googleLinkedId:{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Gmail'
     }
 });
 

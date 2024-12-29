@@ -20,6 +20,22 @@ const WorkflowSchema = new mongoose.Schema({
     }],
     required: true,
   },
+  designData:{
+    type: [{
+      designId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Design'
+      },
+      designPrice: Number,
+      designPriceCurrency: String,
+      designUnit: String,
+    }],
+    required: true,
+  },
+  pdfTemplateId: {
+    type: String,
+    required: true
+  },
   addAgentInCc: {
     type: Boolean,
     default: false,

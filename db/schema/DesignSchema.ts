@@ -5,7 +5,7 @@ const DesignSchema = new Schema({
     type: String,
     required: true
   },
-  design: {
+  designNo: {
     type: String,
     required: true
   },
@@ -19,7 +19,7 @@ const DesignSchema = new Schema({
   },
   carpetshape: {
     type: String,
-    enum: ['circluar', 'rectangle', 'square'],
+    enum: ['round', 'rectangle', 'square'],
     required: true
   },
   carpetsize: {
@@ -36,12 +36,15 @@ const DesignSchema = new Schema({
     type: String,
     required: true
   },
-  rate: {
+  cottonyarn: {
     type: String,
-    enum: ['USD', 'EURO', 'POUND', 'INR'],
     required: true
   },
   carpetPic: {
+    type: String,
+    required: true
+  },
+  carpetZoomPic: {
     type: String,
     required: true
   },

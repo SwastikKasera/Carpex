@@ -5,18 +5,21 @@ import { z } from "zod";
 
 // Define the Zod schema for input validation
 const designInputSchema = z.object({
+    _id: z.string().optional(),
     quality: z.string(),
-    design: z.string(),
-    bordercolor: z.string(),
+    designNo: z.string(),
     groundcolor: z.string(),
-    carpetshape: z.enum(['circluar', 'rectangle', 'square']),
+    bordercolor: z.string(),
+    carpetshape: z.enum(['round', 'rectangle', 'square']),
     carpetsize: z.object({
         width: z.number(),
         height: z.number()
     }),
     woolenyarn: z.string(),
-    rate: z.enum(['USD', 'EURO', 'POUND', 'INR']),
-    carpetPic: z.string()
+    cottonyarn: z.string(),
+    carpetPic: z.string(),
+    carpetZoomPic: z.string(),
+    orgId: z.string()
 });
 
 // Create type from Zod schema

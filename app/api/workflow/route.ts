@@ -3,7 +3,6 @@ import { Workflow } from "@/db/schema/WorkflowSchema";
 import connectDB from "@/db/connection";
 import { z } from "zod";
 import { initializePulseCron } from "@/utils/pulsecron";
-import { Buyers } from "@/db/schema/BuyerSchema";
 
 const workflowZod = z.object({
     orgId: z.string(),
@@ -14,7 +13,15 @@ const workflowZod = z.object({
         agentId: z.string(),
         agentEmail: z.array(z.string())
     })),
+    designData: z.array(z.object({
+        designId: z.string(),
+        designPrice: z.number(),
+        designPriceCurrency: z.string(),
+        designUnit: z.string(),
+    })),
+    pdfTemplateId: z.string(),
     addAgentInCc: z.boolean(),
+    sendDirectToAgent: z.boolean(),
     scheduleDate: z.string(),
     scheduleTime: z.string(),
     emailTemplateId: z.string(),
@@ -40,7 +47,7 @@ export async function POST(request: NextRequest) {
     }
     const saveData = new Workflow(parsedBody.data);
     await saveData.save();
-    console.log("saveData", saveData)
+    // console.log("saveData", saveData)
     const { scheduleDate, scheduleTime } = parsedBody.data;
     const jobTime = new Date(`${scheduleDate}T${scheduleTime}`);
 
