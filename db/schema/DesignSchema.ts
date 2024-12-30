@@ -1,3 +1,4 @@
+import { TableProperties } from 'lucide-react';
 import mongoose, { Schema, model } from 'mongoose';
 
 const DesignSchema = new Schema({
@@ -23,13 +24,17 @@ const DesignSchema = new Schema({
     required: true
   },
   carpetsize: {
-    width: {
-      type: Number,
-      required: true
-    },
-    height: {
-      type: Number,
-      required: true
+    type: Object,
+    required: true,
+    properties:{
+      width: {
+        type: Number,
+        required: true
+      },
+      height: {
+        type: Number,
+        required: true
+      }
     }
   },
   woolenyarn: {

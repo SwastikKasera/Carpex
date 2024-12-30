@@ -22,6 +22,10 @@ const workflowZod = z.object({
     pdfTemplateId: z.string(),
     addAgentInCc: z.boolean(),
     sendDirectToAgent: z.boolean(),
+    directAgentEmailData: z.object({
+        subject: z.string(),
+        body: z.string(),
+    }).optional(),
     scheduleDate: z.string(),
     scheduleTime: z.string(),
     emailTemplateId: z.string(),

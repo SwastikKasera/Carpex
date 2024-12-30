@@ -5,6 +5,10 @@ import { Agents } from "@/db/schema/AgentSchema";
 import { Buyers } from "@/db/schema/BuyerSchema";
 import sendEmailUsingGmail from "@/utils/sendEmailUsingGmail";
 import { google } from "googleapis";
+import { Gmail } from "@/db/schema/GmailSchema";
+import { decryptGmailToken } from "@/utils/EncryptDecrypt";
+import mongoose from "mongoose";
+import { Design } from "@/db/schema/DesignSchema";
 
 const agentUpdateSchema = z.object({
     _id: z.string(),
@@ -24,6 +28,7 @@ export async function POST(req: NextRequest) {
     const agentId = body.agentId
     const orgId = body.orgId
     console.log("body",body);
+    // @ts-ignore
     const agents = await Agents.find({_id:agentId ,orgId}).populate({path:"buyerIds"});
     return NextResponse.json({ message: "Test successful", agents }, { status: 200 });
 }
@@ -33,6 +38,7 @@ export async function PUT(req: NextRequest) {
     const body: any = await req.json();
     const buyerId = body.buyerId
     const orgId = body.orgId
+    // @ts-ignore
     const buyer = await Buyers.find({_id:buyerId ,orgId}).populate({path:"agentIds"});
     return NextResponse.json({ message: "Test successful", buyer }, { status: 200 });
 }
@@ -46,16 +52,50 @@ export async function DELETE(req: NextRequest) {
         html: "<p>gmail html</p>",
         refreshToken: "1//0gJXjvdfMMWyVCgYIARAAGBASNwF-L9IrhGyzjZQ18ckMYniL2_1ZkL6yi2UZ82ywF3PVQzMCesyV78qetRSja-oNxnFXdkEkZIE",
     }
+    await connectDB()
+    // @ts-ignore
+    const getRefreshTOken = await Gmail.findOne({orgId:"67573e50dbd95e6af230f8c6"})
+    const decrypt = decryptGmailToken(getRefreshTOken.refreshToken)
+    console.log("decrypt", decrypt)
     const oauth2Client = new google.auth.OAuth2(
         process.env.GOOGLE_CLIENT_ID,
         process.env.GOOGLE_CLIENT_SECRET,
         process.env.GOOGLE_REDIRECT_URL
       );
     oauth2Client.setCredentials({
-        refresh_token: gData.refreshToken,
+        refresh_token: decrypt,
     });
     const { credentials } = await oauth2Client.refreshAccessToken()
-    await sendEmailUsingGmail(gData.to, gData.from, gData.msg, gData.subject, gData.html, gData.refreshToken, "ya29.a0ARW5m74tcjgackFh9vhj8-rsCn98LpJAbE7spGY7lOgJnxo0ZXyvAqAlATu2Ay7Hl6Cq08dctBz5ANon2-0hMxD9UooP7Z1czwrRaNL7QHhfXcXdNStWQmDKlxRy7_cnrvy0DodZpbVNoAUhvuotiG1CTro9x6siAecuhIZ9aCgYKATcSARMSFQHGX2MiP-X13zn0AbCranvsRALvDg0175", "swastikkaserablog@gmail.com")
-    return NextResponse.json({msg:"got new access token", credentials})
+    // await sendEmailUsingGmail(gData.to, gData.subject, gData.html, decrypt, credentials.access_token, "swastikkaserablog@gmail.com")
+    return NextResponse.json({msg:"got new access token", decrypt, credentials})
     
+}
+
+
+export async function PATCH(){
+    const designData = [
+        {
+          "designId": "6771931d1831fbc5f79af87f",
+          "designPrice": 2.98,
+          "designPriceCurrency": "USD",
+          "designUnit": "meter square"
+        },{
+          "designId":"6771940f1831fbc5f79af883",
+          "designPrice":1.66,
+          "designPriceCurrency":"USD",
+          "designUnit":"meter square"
+        }
+      ]
+    const pdfTemplateId = "1"
+    const orgId = "6748b23a924072f609f97197"
+
+    const onlyDesignIdArray = designData.map((d:any) => new mongoose.Types.ObjectId(d.designId)); // Convert to ObjectId
+    console.log("onlyDesignIdArray", onlyDesignIdArray)
+    //  @ts-ignore
+    const fetchedDesignData = await Design.find({
+      _id: { $in: onlyDesignIdArray }, // Match the `_id` field
+      orgId: new mongoose.Types.ObjectId(orgId), // Match the `orgId` field
+    });
+    console.log("fetchedDesignData", fetchedDesignData)
+    return NextResponse.json({msg:"all designed fetched", fetchedDesignData})
 }

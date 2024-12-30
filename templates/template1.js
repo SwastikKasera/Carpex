@@ -1,6 +1,5 @@
-import React from "react"
-import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer"
-import { z } from "zod"
+import React from "react";
+import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
 
 // Define styles for the PDF
 const styles = StyleSheet.create({
@@ -90,46 +89,16 @@ const styles = StyleSheet.create({
     top: 10,
     right: 10,
   },
-})
+});
 
 // React Component for the PDF
-
-const templateData = {
-  designIdArr: [
-    {
-      designId: "VCM-123",
-      quality: "Punja Durry",
-      size: "2.6 x 4.6 (ft)",
-      color: "Beige/Green",
-      woolen: "80%",
-      cotton: "20%",
-      price: "$ 2.46",  
-      img1: "/obeetee-carpets.png",
-      img2: "/obeetee-carpets.png",
-    },
-    {
-      designId: "VCM-456",
-      quality: "Rajasthani Durry",
-      size: "3.2 x 4.6 (ft)",
-      color: "Brown/Maroon",
-      woolen: "85%",
-      cotton: "15%",
-      price: "$ 3.46",
-      img1: "/obeetee-carpets.png",
-      img2: "/obeetee-carpets.png",
-    },
-  ],
-  companyEmail: "contact@obeetee.com",
-  companyName: "Obeetee Carpets",
-}
-
-const Template1 = (templateData) => (
+const Template1 = ({ templateData }) => (
   <Document>
-    {templateData.designIdArr.map((designData, index)=>(
+    {templateData.map((designData, index)=>(
       <Page size={[908, 642]} rotate={90} style={styles.page}>
       <View style={styles.businessContact}>
-        <Text>Email: {templateData.companyEmail}</Text>
-        <Text>{templateData.companyName}</Text>
+        <Text>Email: {templateData.companyEmail || "email not found"}</Text>
+        <Text>{templateData.companyName || "name not found"}</Text>
       </View>
       <Image src={designData.carpetPic} style={styles.mainImg} />
       <Text style={styles.mainHeading}>Description</Text>
@@ -142,32 +111,37 @@ const Template1 = (templateData) => (
         <View style={styles.container}>
           <View style={styles.iconBox}></View>
           <Text style={styles.specTitle}>Size :</Text>
-          <Text style={styles.specValue}>{designData.size}</Text>
+          <Text style={styles.specValue}>{designData.carpetsize.width} x {designData.carpetsize.height} {designData.designUnit}</Text>
         </View>
         <View style={styles.container}>
           <View style={styles.iconBox}></View>
           <Text style={styles.specTitle}>Design :</Text>
-          <Text style={styles.specValue}>{designData.designId}</Text>
+          <Text style={styles.specValue}>{designData.designNo}</Text>
         </View>
         <View style={styles.container}>
           <View style={styles.iconBox}></View>
-          <Text style={styles.specTitle}>Color :</Text>
-          <Text style={styles.specValue}>{designData.color}</Text>
+          <Text style={styles.specTitle}>Ground Color :</Text>
+          <Text style={styles.specValue}>{designData.groundcolor}</Text>
+        </View>
+        <View style={styles.container}>
+          <View style={styles.iconBox}></View>
+          <Text style={styles.specTitle}>Border Color :</Text>
+          <Text style={styles.specValue}>{designData.bordercolor}</Text>
         </View>
         <View style={styles.container}>
           <View style={styles.iconBox}></View>
           <Text style={styles.specTitle}>Woolen :</Text>
-          <Text style={styles.specValue}>{designData.woolen}</Text>
+          <Text style={styles.specValue}>{designData.woolenyarn}</Text>
         </View>
         <View style={styles.container}>
           <View style={styles.iconBox}></View>
           <Text style={styles.specTitle}>Cotton :</Text>
-          <Text style={styles.specValue}>{designData.cotton}</Text>
+          <Text style={styles.specValue}>{designData.cottonyarn}</Text>
         </View>
         <View style={styles.container}>
           <View style={styles.iconBox}></View>
           <Text style={styles.specTitle}>Price :</Text>
-          <Text style={styles.specValue}>{designData.price}</Text>
+          <Text style={styles.specValue}>{designData.designCurrency} {designData.designPrice}</Text>
         </View>
       </View>
       <View style={styles.zoomDiv}>
@@ -176,6 +150,6 @@ const Template1 = (templateData) => (
     </Page>
     ))}
   </Document>
-)
+);
 
-export default Template1
+export default Template1;

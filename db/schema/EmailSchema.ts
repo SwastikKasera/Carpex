@@ -29,6 +29,10 @@ const EmailSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
+    pdfDownloaded:{
+        type: Boolean,
+        default: false
+    },
     emailTemplateId:{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'EmailTemplate'
