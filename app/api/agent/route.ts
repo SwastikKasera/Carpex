@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
         
         return NextResponse.json({ message: "Agent created successfully" }, { status: 200 });
     } catch (error) {
-        return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 500 });
+        return NextResponse.json({ message: "Server Error in Agents" }, { status: 500 });
     }
 }
 

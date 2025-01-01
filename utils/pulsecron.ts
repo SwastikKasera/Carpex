@@ -4,7 +4,6 @@ import { EmailTemplate } from "@/db/schema/EmailTemplate";
 import { Resend } from "resend";
 import emailVariableReplace from "./emailVariableReplace";
 import { Email } from "@/db/schema/EmailSchema";
-import { ObjectId } from "mongodb";
 import axios from "axios";
 import { google } from "googleapis";
 import { Gmail } from "@/db/schema/GmailSchema";
