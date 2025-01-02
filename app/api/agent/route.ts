@@ -48,9 +48,9 @@ export async function POST(req: NextRequest) {
         });
         console.log("buyers",buyers);
         
-        return NextResponse.json({ message: "Agent created successfully" }, { status: 200 });
+        return NextResponse.json({ msg: "Agent created successfully" }, { status: 200 });
     } catch (error) {
-        return NextResponse.json({ message: "Server Error in Agents" }, { status: 500 });
+        return NextResponse.json({ msg: "Server Error in Agents" }, { status: 500 });
     }
 }
 
@@ -62,7 +62,7 @@ export async function GET(req: NextRequest) {
         if (!agentId) {
             return NextResponse.json({
                 success: false,
-                message: "Agent ID is required",
+                msg: "Agent ID is required",
             }, { status: 400 });
         }
         //@ts-ignore
@@ -71,20 +71,20 @@ export async function GET(req: NextRequest) {
         if (!agent) {
             return NextResponse.json({
                 success: false,
-                message: "Agent not found",
+                msg: "Agent not found",
             }, { status: 404 });
         }
 
         return NextResponse.json({
             success: true,
-            message: "Agent found",
+            msg: "Agent found",
             data: agent,
         }, { status: 200 });
 
     } catch (error) {
         return NextResponse.json({
             success: false,
-            message: "Failed to retrieve agent",
+            msg: "Failed to retrieve agent",
             error: error instanceof Error ? error.message : "Unknown error",
         }, { status: 500 });
     }
@@ -105,10 +105,10 @@ export async function PUT(req: NextRequest) {
         const result = await Agents.findOneAndUpdate({_id: parsedBody.data._id, orgId: parsedBody.data.orgId}, parsedBody.data, {new: true});
 
         if (result.modifiedCount === 0) {
-            return NextResponse.json({ message: "No changes made or agent not found" }, { status: 404 });
+            return NextResponse.json({ msg: "No changes made or agent not found" }, { status: 404 });
         }
 
-        return NextResponse.json({ message: "Agent updated successfully", result }, { status: 200 });
+        return NextResponse.json({ msg: "Agent updated successfully", result }, { status: 200 });
     } catch (error) {
         return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 500 });
     }
@@ -128,10 +128,10 @@ export async function DELETE(req: NextRequest) {
         const result = await Agents.findByIdAndDelete(agentId);
 
         if (!result) {
-            return NextResponse.json({ message: "Agent not found" }, { status: 404 });
+            return NextResponse.json({ msg: "Agent not found" }, { status: 404 });
         }
 
-        return NextResponse.json({ message: "Agent deleted successfully" }, { status: 200 });
+        return NextResponse.json({ msg: "Agent deleted successfully" }, { status: 200 });
     } catch (error) {
         return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 500 });
     }

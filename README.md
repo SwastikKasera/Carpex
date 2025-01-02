@@ -247,7 +247,7 @@ export const env = createEnv({
 })
 ```
 
-If the required environment variables are not set, you'll get an error message:
+If the required environment variables are not set, you'll get an error msg:
 
 ```sh
   ❌ Invalid environment variables: { SECRET_KEY: [ 'Required' ] }

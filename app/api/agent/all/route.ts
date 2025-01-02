@@ -29,13 +29,14 @@ export async function GET(req: NextRequest) {
     }
 
     // Fetch agents based on the built query
+    await connectDB()
     //@ts-ignore
     const agents = await Agents.find(query).populate("buyerIds");
 
     if (agents.length > 0) {
       return NextResponse.json({ agents }, { status: 200 });
     } else {
-      return NextResponse.json({ message: "No agents found" }, { status: 404 });
+      return NextResponse.json({ msg: "No agents found" }, { status: 404 });
     }
   } catch (error: any) {
     return NextResponse.json({ msg: "Server Error in finding Agents", error: error.message }, { status: 500 });

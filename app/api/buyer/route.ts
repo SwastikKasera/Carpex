@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
         return NextResponse.json(
             {
                 error: "Internal Server Error",
-                message: error.message || "An unexpected error occurred",
+                msg: error.message || "An unexpected error occurred",
             },
             { status: 500 }
         );
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
         await buyer.save();
         console.log("buyer saved",buyer);
 
-        return NextResponse.json({ message: "Buyer created successfully" }, { status: 200 });
+        return NextResponse.json({ msg: "Buyer created successfully" }, { status: 200 });
     } catch (error: any) {
         if (error.name === "ZodError") {
             return NextResponse.json(
@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
             return NextResponse.json(
                 {
                     error: "Database Error",
-                    message: error.message,
+                    msg: error.message,
                     code: error.code,
                 },
                 { status: 500 }
@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
             {
                 error: "Internal Server Error",
-                message: error.message || "An unexpected error occurred",
+                msg: error.message || "An unexpected error occurred",
             },
             { status: 500 }
         );
@@ -104,7 +104,7 @@ export async function PUT(req: NextRequest) {
         return NextResponse.json(
             {
                 error: "Internal Server Error",
-                message: error.message || "An unexpected error occurred",
+                msg: error.message || "An unexpected error occurred",
             },
             { status: 500 }
         );
@@ -123,12 +123,12 @@ export async function DELETE(req: NextRequest) {
             return NextResponse.json({ error: "Buyer not found" }, { status: 404 });
         }
 
-        return NextResponse.json({ message: "Buyer deleted successfully" }, { status: 200 });
+        return NextResponse.json({ msg: "Buyer deleted successfully" }, { status: 200 });
     } catch (error: any) {
         return NextResponse.json(
             {
                 error: "Internal Server Error",
-                message: error.message || "An unexpected error occurred",
+                msg: error.message || "An unexpected error occurred",
             },
             { status: 500 }
         );

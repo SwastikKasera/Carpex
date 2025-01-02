@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
         await newDesign.save();
         return NextResponse.json({ 
             success: true, 
-            message: "Design created successfully", 
+            msg: "Design created successfully", 
             data: newDesign 
         }, { status: 201 });
 
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
         if (error instanceof z.ZodError) {
             return NextResponse.json({ 
                 success: false, 
-                message: "Invalid input",
+                msg: "Invalid input",
                 errors: error.errors 
             }, { status: 400 });
         }
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
         console.error("Error creating design:", error);
         return NextResponse.json({ 
             success: false, 
-            message: "Failed to create design" 
+            msg: "Failed to create design" 
         }, { status: 500 });
     }
 }
@@ -76,7 +76,7 @@ export async function GET(req: NextRequest) {
         if (!orgId) {
             return NextResponse.json({
                 success: false,
-                message: "Design ID is required",
+                msg: "Design ID is required",
             }, { status: 400 });
         }
         
@@ -87,13 +87,13 @@ export async function GET(req: NextRequest) {
         if (!design) {
             return NextResponse.json({
                 success: false,
-                message: "Design not found",
+                msg: "Design not found",
             }, { status: 404 });
         }
         
         return NextResponse.json({
             success: true,
-            message: "Design found",
+            msg: "Design found",
             data: design,
         }, { status: 200 });
     } catch (error) {
@@ -101,7 +101,7 @@ export async function GET(req: NextRequest) {
         
         return NextResponse.json({
             success: false,
-            message: "Failed to retrieve design",
+            msg: "Failed to retrieve design",
             error: error instanceof Error ? error.message : "Unknown error",
         }, { status: 500 });
     }

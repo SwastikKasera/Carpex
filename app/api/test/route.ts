@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     console.log("body",body);
     // @ts-ignore
     const agents = await Agents.find({_id:agentId ,orgId}).populate({path:"buyerIds"});
-    return NextResponse.json({ message: "Test successful", agents }, { status: 200 });
+    return NextResponse.json({ msg: "Test successful", agents }, { status: 200 });
 }
 
 export async function PUT(req: NextRequest) {
@@ -40,7 +40,7 @@ export async function PUT(req: NextRequest) {
     const orgId = body.orgId
     // @ts-ignore
     const buyer = await Buyers.find({_id:buyerId ,orgId}).populate({path:"agentIds"});
-    return NextResponse.json({ message: "Test successful", buyer }, { status: 200 });
+    return NextResponse.json({ msg: "Test successful", buyer }, { status: 200 });
 }
 
 export async function DELETE(req: NextRequest) {

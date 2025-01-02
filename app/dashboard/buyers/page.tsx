@@ -118,20 +118,15 @@ export default function Page() {
 
   if (pageLoading) {
     return (
-      <>
-        <p>Loading.....</p>
-      </>
-    );
+      <div className="flex items-center justify-center h-screen">
+        <Loader className="w-5 h-5 animate-spin" />
+      </div>
+    )
   } else {
     return (
       <>
         <div className="p-5 pb-0">
-          <div>
-            <Button onClick={() => router.push("/dashboard")} variant="secondary">
-              <ChevronLeft /> Back
-            </Button>
-          </div>
-          <h1 className="text-2xl font-bold mt-3">Create Buyer</h1>
+          <h1 className="text-2xl font-bold ">Create Buyer</h1>
         </div>
         <div className="grid w-full grid-cols-3 gap-4 p-5">
           <div className="col-span-1">

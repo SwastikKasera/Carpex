@@ -90,7 +90,7 @@ export async function DELETE(req: NextRequest) {
             return NextResponse.json({ error: 'Organization not found' }, { status: 404 });
         }
 
-        return NextResponse.json({ message: 'Organization deleted successfully' }, { status: 200 });
+        return NextResponse.json({ msg: 'Organization deleted successfully' }, { status: 200 });
     } catch (error:any) {
         return NextResponse.json({ error: error.message }, { status: 500 });
     }

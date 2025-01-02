@@ -80,7 +80,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       console.error("Error fetching invitations:", error);
       return NextResponse.json(
         {
-          message: "Error fetching invitations",
+          msg: "Error fetching invitations",
           error: error instanceof Error ? error.message : "Unknown error",
         },
         { status: 500 }

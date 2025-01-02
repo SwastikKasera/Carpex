@@ -198,11 +198,13 @@ pulsecron.define("send-gmail", async (job: any, done: any) => {
   const emailId = email._id;
   
   const { replacedSubject, replacedBody, orgEmailToSend } = await emailVariableReplace(templateBody, buyerId, orgId, templateSubject, emailId);
-  email.from = orgEmailToSend;
-  email.subject = replacedSubject;
-  email.html = replacedBody;
-  email.emailSent = true;
-  await email.save();
+  // @ts-ignore
+  const updateEmail = await Email.findByIdAndUpdate({_id:emailId},{
+    from: orgEmailToSend,
+    subject: replacedSubject,
+    html: replacedBody,
+    emailSent: true
+  })
 
   try {
     await sendEmailUsingGmail(to, replacedSubject, replacedBody, refreshToken, accessToken, orgEmailToSend)
