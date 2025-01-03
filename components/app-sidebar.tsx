@@ -61,11 +61,11 @@ const data = {
       items: [
         {
           title: "Create New Design",
-          url: "#",
+          url: "/dashboard/designs",
         },
         {
           title: "View All Design",
-          url: "#",
+          url: "/dashboard/designs/view",
         }
       ],
     },
@@ -132,11 +132,11 @@ const data = {
       items: [
         {
           title: "Create New Workflow",
-          url: "#",
+          url: "/dashboard/workflow",
         },
         {
           title: "Show All Workflow",
-          url: "#",
+          url: "/dashboard/workflow/view",
         }
       ],
     },
@@ -147,11 +147,11 @@ const data = {
       items: [
         {
           title: "Create New Invitation",
-          url: "#",
+          url: "/dashboard/invitation",
         },
         {
           title: "View All Invitation",
-          url: "#",
+          url: "/dashboard/invitation/view",
         }
       ],
     },

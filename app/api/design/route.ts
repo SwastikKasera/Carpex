@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/db/connection";
 import { Design } from "@/db/schema/DesignSchema";
 import { z } from "zod";
+import fileUpload from "@/utils/fileUpload";
 
 // Define the Zod schema for input validation
 const designInputSchema = z.object({
@@ -23,31 +24,76 @@ const designInputSchema = z.object({
 });
 
 // Create type from Zod schema
-type DesignInput = z.infer<typeof designInputSchema>;
+// type DesignInput = z.infer<typeof designInputSchema>;
 
 // POST method to create a new design
 export async function POST(req: NextRequest) {
     try {
         console.log("connecting to db");
         
+        const formData = await req.formData();
+        const orgId = formData.get("orgId");
+        const carpetPic = formData.get("carpetPic") as File;
+        const carpetZoomPic = formData.get("carpetZoomPic") as File;
+        const quality = formData.get("quality");
+        const designNo = formData.get("designNo");
+        const groundcolor = formData.get("groundcolor");
+        const bordercolor = formData.get("bordercolor");
+        const carpetshape = formData.get("carpetshape");
+        const width = formData.get("width");
+        const height = formData.get("height");
+        const woolenyarn = formData.get("woolenyarn");
+        const cottonyarn = formData.get("cottonyarn");
+        
+        const renamedCarpetPic = carpetPic.name.split('.').pop();
+        const carpetPicfilePath = `${orgId}/${designNo}/carpet_main.${renamedCarpetPic}`;
+        try {
+            await fileUpload(formData.get("carpetPic") as File, carpetPicfilePath);
+        } catch (error) {
+            return NextResponse.json({
+                success: false,
+                msg: "Failed to upload carpet pic",
+                error: error instanceof Error ? error.message : "Unknown error",
+            }, { status: 500 });
+        }
+        
+        const renamedCarpetZoomPic = carpetZoomPic.name.split('.').pop();
+        const carpetZoomPicfilePath = `${orgId}/${designNo}/carpet_zoomed.${renamedCarpetZoomPic}`;
+        try {
+            await fileUpload(formData.get("carpetPic") as File, carpetZoomPicfilePath);
+        } catch (error){
+            return NextResponse.json({
+                success: false,
+                msg: "Failed to upload carpet zoom pic",
+                error: error instanceof Error ? error.message : "Unknown error",
+            }, { status: 500 });
+        }
+
+        
         await connectDB();
-        const body = await req.json();
-        console.log("get data");
-        
-        // Validate the input
-        const validatedData = designInputSchema.parse(body);
-        console.log("Validated");
-        
-        const newDesign = new Design(validatedData);
+        const newDesign = new Design({
+            orgId,
+            carpetPic: carpetPicfilePath,
+            carpetZoomPic: carpetZoomPicfilePath,
+            quality,
+            designNo,
+            groundcolor,
+            bordercolor,
+            carpetshape,
+            carpetsize: {
+                width: Number(width),
+                height: Number(height)
+            },
+            woolenyarn,
+            cottonyarn
+        });
         await newDesign.save();
         return NextResponse.json({ 
             success: true, 
-            msg: "Design created successfully", 
-            data: newDesign 
-        }, { status: 201 });
+            msg: "Design created successfully",
+        }, { status: 200 });
 
     } catch (error) {
-        // Check if it's a Zod validation error
         if (error instanceof z.ZodError) {
             return NextResponse.json({ 
                 success: false, 
@@ -58,8 +104,8 @@ export async function POST(req: NextRequest) {
 
         console.error("Error creating design:", error);
         return NextResponse.json({ 
-            success: false, 
-            msg: "Failed to create design" 
+            success: false,
+            msg: "Failed to create design"
         }, { status: 500 });
     }
 }
