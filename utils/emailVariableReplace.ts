@@ -1,6 +1,6 @@
 import { Buyers } from "@/db/schema/BuyerSchema";
 
-export default async function emailVariableReplace(body: string, buyerId: string, orgId: string, subject: string, emailId: string) {
+export default async function emailVariableReplace(body: string, buyerId: string, orgId: string, subject: string) {
     // @ts-ignore
     const buyerData = await Buyers.findOne({_id: buyerId, orgId}).populate({path: "orgId"})
     

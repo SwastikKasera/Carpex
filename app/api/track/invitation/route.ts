@@ -1,37 +1,28 @@
 import connectDB from "@/db/connection";
-import { Invitation } from "@/db/schema/InvitationSchema";
-import { useSearchParams } from "next/navigation";
+import { InvitationEmail } from "@/db/schema/InvitationEmail";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
-    const searchParams = useSearchParams()
-    const invitationObjectId = searchParams.get("invitationId")
-    const buyerObjectId = searchParams.get("buyerId")
-    const status = searchParams.get("status");
+
+    const invitationObjectId = request.nextUrl.searchParams.get("invitationId")
+    const status = request.nextUrl.searchParams.get("status");
 
     try {
         await connectDB()
         // @ts-ignore
-        const invitation = await Email.findById(invitationObjectId)
+        const invitation = await InvitationEmail.findById(invitationObjectId)
         if (!invitation) {
             return NextResponse.json(
               { msg: "Invitation not found", success: false },
               { status: 404 }
             );
-          }
-          const buyer = invitation.invitationList.find(
-            (item:any) => item.buyerId.toString() === buyerObjectId
-          );
-          if (!buyer) {
-            return NextResponse.json(
-              { msg: "Buyer not found in invitation list", success: false },
-              { status: 404 }
-            );
-          }
-          buyer.invitationSeen = true;
-          if (status === "accept" || status === "reject") {
-            buyer.invitationStatus = status;
-          }
+        }
+        if(status){
+          invitation.invitationStatus = "accepted"
+          invitation.invitationSeen = true
+        } else {
+          invitation.invitationSeen = true
+        }
         await invitation.save()
         return NextResponse.json({msg: "Invitation Updated", success: true}, {status: 200})
     } catch (error) {

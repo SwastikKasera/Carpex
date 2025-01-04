@@ -61,7 +61,7 @@ export default function Page() {
     subject: "",
     body: "",
     type: "",
-    orgId: "YOUR_ORG_ID", // Replace with dynamic value if needed
+    orgId: "6748b23a924072f609f97197",
   })
 
   const { toast } = useToast()
@@ -120,7 +120,7 @@ export default function Page() {
         subject: "",
         body: "",
         type: "",
-        orgId: "YOUR_ORG_ID",
+        orgId: "6748b23a924072f609f97197",
       })
     } catch (error) {
       toast({
@@ -160,9 +160,7 @@ export default function Page() {
               <SelectItem value="mail_not_seen">Mail Not Seen</SelectItem>
               <SelectItem value="attach_opened">Attachment Opened</SelectItem>
               <SelectItem value="attach_not_opened">Attachment Not Opened</SelectItem>
-              <SelectItem value="conversational">Conversational</SelectItem>
-              <SelectItem value="promotional">Promotional</SelectItem>
-              <SelectItem value="other">Other</SelectItem>
+              <SelectItem value="invitation">Invitation</SelectItem>
             </SelectContent>
           </Select>
         </div>

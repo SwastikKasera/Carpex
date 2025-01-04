@@ -18,9 +18,7 @@ const typeColors: { [key: string]: string } = {
   mail_not_seen: "bg-yellow-500 text-black hover:bg-yellow-500/90",
   attach_opened: "bg-teal-500 text-white hover:bg-teal-500/90",
   attach_not_opened: "bg-gray-500 text-white hover:bg-gray-500/90",
-  conversational: "bg-purple-500 text-white hover:bg-purple-500/90",
-  promotional: "bg-rose-500 text-white hover:bg-rose-500/90",
-  other: "bg-lime-500 text-white hover:bg-lime-500/90",
+  invitation: "bg-rose-500 text-white hover:bg-rose-500/90"
 }
 
 const emailTypesList = [

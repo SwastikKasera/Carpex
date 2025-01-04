@@ -3,6 +3,7 @@ import { Invitation } from "@/db/schema/InvitationSchema";
 import { NextRequest, NextResponse } from "next/server";
 import { FilterQuery } from "mongoose";
 import connectDB from "@/db/connection";
+import { initializePulseCron } from "@/utils/pulsecron";
 
 // Zod schemas for validation
 const invitationZod = z.object({
@@ -11,9 +12,11 @@ const invitationZod = z.object({
   invitationList: z.array(
     z.object({
       buyerId: z.string(),
-      invitationStatus: z.enum(["pending", "accepted", "rejected"]).optional(),
+      buyerEmail: z.array(z.string()),
     })
   ),
+  scheduleDate: z.string(),
+  scheduleTime: z.string(),
   orgId: z.string(),
 });
 
@@ -29,8 +32,10 @@ export async function POST(req: NextRequest) {
         await connectDB()
         const invitation = new Invitation(parsedBody.data);
         await invitation.save();
+        const pulsecron = await initializePulseCron();
+        await pulsecron.schedule("now", "start-invitation", {data: parsedBody.data});
         return NextResponse.json({ msg: "Invitation Created and sent" }, {status: 200});
-    } catch (error) {
+    } catch (error:any) {
         return NextResponse.json({ error: error.message }, {status: 500});
     }
 }
@@ -73,6 +78,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       }
   
       // Execute the aggregation pipeline
+      // @ts-ignore
       const invitations = await Invitation.aggregate(pipeline);
   
       return NextResponse.json(invitations, { status: 200 });
@@ -101,7 +107,7 @@ export async function DELETE(req: NextRequest){
             return NextResponse.json({ error: "Invitation not found" }, {status: 404});
         }
         return NextResponse.json({ msg: "Invitation deleted successfully" }, {status: 200});
-    } catch (error) {
+    } catch (error:any) {
         return NextResponse.json({ error: error.message }, {status: 500});
     }
 }

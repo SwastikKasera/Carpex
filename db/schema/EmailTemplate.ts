@@ -16,7 +16,7 @@ const EmailTemplateSchema = new mongoose.Schema(
     },
     type:{
       type: String,
-      enum: ['mail_seen', 'mail_not_seen', 'attach_opened', 'attach_not_opened', 'conversational', 'promotional', 'other'],
+      enum: ['mail_seen', 'mail_not_seen', 'attach_opened', 'attach_not_opened', 'invitation'],
       required: true,
     },
     orgId: {

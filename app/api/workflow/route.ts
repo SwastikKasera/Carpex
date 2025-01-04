@@ -30,7 +30,7 @@ const workflowZod = z.object({
     scheduleTime: z.string(),
     emailTemplateId: z.string(),
     followUp: z.array(z.object({
-        type: z.enum(["mail_seen", "mail_not_seen","attach_opened","attach_not_opened","conversational","promotional","other"]),
+        type: z.enum(["mail_seen", "mail_not_seen","attach_opened","attach_not_opened", "invitation"]),
         emailTemplateId: z.string(),
         timeStamp: z.string(),
     })),

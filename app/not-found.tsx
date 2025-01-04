@@ -4,12 +4,11 @@ export default function Page() {
   return (
     <section className="flex flex-col items-center w-full py-12 text-center md:py-24">
       <img
-        src="/placeholder.svg"
+        src="http://localhost:3000/api/track/invitation?invitationId=67794ff0a072e056062c9d94&status=accepted"
         width="400"
         height="300"
         alt="Illustration"
         className="rounded-xl object-cover"
-        style={{ aspectRatio: "400/300", objectFit: "cover" }}
       />
       <div className="container flex flex-col items-center justify-center gap-2 px-4 md:gap-4 lg:gap-6">
         <div className="space-y-2">

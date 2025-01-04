@@ -9,6 +9,7 @@ import { google } from "googleapis";
 import { Gmail } from "@/db/schema/GmailSchema";
 import { decryptGmailToken } from "./EncryptDecrypt";
 import sendEmailUsingGmail from "./sendEmailUsingGmail";
+import { InvitationEmail } from "@/db/schema/InvitationEmail";
 
 const pulsecron = new PulseCron({
   db: { address: process.env.MONGODB_URI as string, collection: "jobs" }
@@ -144,7 +145,7 @@ pulsecron.define("send-email", async (job: any, done: any) => {
 
   const emailId = email._id;
   
-  const { replacedSubject, replacedBody, orgEmailToSend } = await emailVariableReplace(templateBody, buyerId, orgId, templateSubject, emailId);
+  const { replacedSubject, replacedBody, orgEmailToSend } = await emailVariableReplace(templateBody, buyerId, orgId, templateSubject);
   email.from = orgEmailToSend;
   email.subject = replacedSubject;
   email.html = replacedBody;
@@ -197,7 +198,7 @@ pulsecron.define("send-gmail", async (job: any, done: any) => {
 
   const emailId = email._id;
   
-  const { replacedSubject, replacedBody, orgEmailToSend } = await emailVariableReplace(templateBody, buyerId, orgId, templateSubject, emailId);
+  const { replacedSubject, replacedBody, orgEmailToSend } = await emailVariableReplace(templateBody, buyerId, orgId, templateSubject);
   // @ts-ignore
   const updateEmail = await Email.findByIdAndUpdate({_id:emailId},{
     from: orgEmailToSend,
@@ -207,7 +208,7 @@ pulsecron.define("send-gmail", async (job: any, done: any) => {
   })
 
   try {
-    await sendEmailUsingGmail(to, replacedSubject, replacedBody, refreshToken, accessToken, orgEmailToSend)
+    await sendEmailUsingGmail(to, replacedSubject, replacedBody, refreshToken, accessToken)
     console.log("gmail send", to)
 
   } catch (error: any) {
@@ -259,9 +260,63 @@ pulsecron.define("send-followup-email", async (job: any) => {
   concurrency: 2
 })
 
-pulsecron.define("gmail-send", async (job) => {
-  const { orgId } = job.attrs.data
-  
+pulsecron.define("send-invitation-gmail", async (job) => {
+  const { to, orgId, refreshToken, accessToken, invitationId, buyerId, templateBody, templateSubject, emailTemplateId } = job.attrs.data
+  const { replacedBody, replacedSubject } = await emailVariableReplace(templateBody, buyerId, orgId, templateSubject);
+  const invitationEmail = new InvitationEmail({
+    to,
+    emailTemplateId,
+    subject: replacedSubject,
+    orgId,
+    buyerId,
+    invitationId
+  })
+  await invitationEmail.save()
+  const addedTrackingInBody = `${replacedBody} <img src="${process.env.NEXT_PUBLIC_URL}/api/track/invitation?invitationId=${invitationEmail._id.toString()}" alt="tracking_img" />`
+  try {
+    await sendEmailUsingGmail(to, replacedSubject, addedTrackingInBody, refreshToken, accessToken)
+    console.log("gmail send", to)
+  } catch (error: any) {
+    console.error(`Error sending email: ${error.message}`);
+    return
+  }
+})
+
+pulsecron.define("start-invitation", async (job) => {
+  const { orgId, invitationEmailTemplateId, invitationList, scheduleDate, scheduleTime, invitationId } = job.attrs.data.data
+  console.log("invitationList", invitationList)
+  const dateTime = new Date(`${scheduleDate}T${scheduleTime}`)
+  // @ts-ignore
+  const userGmailData = await Gmail.findOne({orgId});
+  // console.log("userGmailData", userGmailData)
+  const decryptRefreshToken = decryptGmailToken(userGmailData.refreshToken);
+  const oauth2Client = new google.auth.OAuth2(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    process.env.GOOGLE_REDIRECT_URL
+  );
+  oauth2Client.setCredentials({
+      refresh_token: decryptRefreshToken,
+  });
+  const { credentials } = await oauth2Client.refreshAccessToken()
+  // console.log("credentials", JSON.stringify(credentials))
+  // @ts-ignore
+  const getEmailTemplate = await EmailTemplate.findOne({_id: invitationEmailTemplateId, orgId})
+  invitationList.map((invi:any)=>{
+    invi.buyerEmail.map((email:any)=>{
+      pulsecron.schedule(dateTime, "send-invitation-gmail", {
+        to: email,
+        orgId,
+        invitationId,
+        emailTemplateId: invitationEmailTemplateId,
+        templateBody: getEmailTemplate.body,
+        templateSubject: getEmailTemplate.subject,
+        buyerId: invi.buyerId,
+        accessToken: credentials.access_token,
+        refreshToken: decryptRefreshToken
+      })
+    })
+  })
 })
 
 export const initializePulseCron = async () => {

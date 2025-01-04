@@ -9,7 +9,7 @@ const emailTemplateZod = z.object({
     name: z.string(),
     subject: z.string(),
     body: z.string(),
-    type: z.enum(['mail_seen', 'mail_not_seen', 'attach_opened', 'attach_not_opened', 'conversational', 'promotional', 'other']),
+    type: z.enum(['mail_seen', 'mail_not_seen', 'attach_opened', 'attach_not_opened', 'invitation']),
 });
 
 export async function GET(req: NextRequest) {
