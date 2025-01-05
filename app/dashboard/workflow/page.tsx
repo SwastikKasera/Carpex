@@ -65,8 +65,8 @@ export default function Page (){
     },[])
     return (
         <>
-        <div>
-
+        <div className="p-5 pb-0">
+          <h1 className=" text-2xl font-bold">Create Workflow</h1>
         </div>
         </>
     )

@@ -283,8 +283,9 @@ pulsecron.define("send-invitation-gmail", async (job) => {
 })
 
 pulsecron.define("start-invitation", async (job) => {
-  const { orgId, invitationEmailTemplateId, invitationList, scheduleDate, scheduleTime, invitationId } = job.attrs.data.data
-  console.log("invitationList", invitationList)
+  const { orgId, invitationEmailTemplateId, invitationList, scheduleDate, scheduleTime } = job.attrs.data.data
+  const invitationId = job.attrs.data.invitationId
+  console.log("invitationId", invitationId)
   const dateTime = new Date(`${scheduleDate}T${scheduleTime}`)
   // @ts-ignore
   const userGmailData = await Gmail.findOne({orgId});

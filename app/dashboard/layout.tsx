@@ -68,7 +68,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {currency === 'USD' ? <DollarSign size={18}/> : <Euro size={18}/>} {current.toFixed(2)}
         {hasIncreased ? 
           <ChevronsUp className="ml-1 text-green-500"  strokeWidth={3} size={18}/> : 
-          <ChevronsDown className="ml-1 text-red-500" strokeWidth={5} size={18}/>
+          <ChevronsDown className="ml-1 text-red-500" strokeWidth={3} size={18}/>
         }
       </Button>
     )

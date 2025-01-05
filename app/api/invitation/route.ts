@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
         const invitation = new Invitation(parsedBody.data);
         await invitation.save();
         const pulsecron = await initializePulseCron();
-        await pulsecron.schedule("now", "start-invitation", {data: parsedBody.data});
+        await pulsecron.schedule("now", "start-invitation", {data: parsedBody.data, invitationId: invitation._id.toString()});
         return NextResponse.json({ msg: "Invitation Created and sent" }, {status: 200});
     } catch (error:any) {
         return NextResponse.json({ error: error.message }, {status: 500});

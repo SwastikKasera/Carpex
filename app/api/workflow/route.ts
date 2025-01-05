@@ -38,8 +38,40 @@ const workflowZod = z.object({
     _id: z.string().optional(),
 });
 
-export async function GET(request: NextRequest) {
-    return NextResponse.json({ msg: "Hello, world!", success: true }, { status: 200 });
+export async function GET(req: NextRequest) {
+    const orgId = req.nextUrl.searchParams.get("orgId")
+    const workflowId = req.nextUrl.searchParams.get("workflowId")
+
+    if(!orgId || !workflowId){
+        return NextResponse.json({
+            msg:"orgId and workflow needed"
+        }, {status:400})
+    }
+    try {
+        await connectDB()
+        // @ts-ignore
+        const workflow = await Workflow.findOne({ _id: workflowId, orgId }).populate([
+            { path: "designData.designId" },
+            { path: "buyerData.buyerId" },
+            { path: "buyerData.agentId" },
+            { path: "orgId" }
+        ]);
+
+        if(!workflow){
+            return NextResponse.json({
+                msg:"No Workflow found"
+            }, {status: 404})
+        }
+        return NextResponse.json({
+            msg:"Workflow found",
+            one_workflow: workflow
+        }, {status: 200})
+    } catch (error:any) {
+        return NextResponse.json({
+            msg:"Server Error in fetching single workflow data",
+            error: error.message
+        }, {status: 500})
+    }
 }
 
 export async function POST(request: NextRequest) {

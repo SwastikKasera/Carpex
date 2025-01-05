@@ -7,8 +7,11 @@ import { format } from "date-fns"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { useRouter } from "next/navigation"
+import { Separator } from "@/components/ui/separator"
 
 export default function Page() {
+  const router = useRouter()
   const [invitations, setInvitations] = useState([])
   const [pageLoading, setPageLoading] = useState(true)
   useEffect(() => {
@@ -29,6 +32,10 @@ export default function Page() {
     }
     fetchInvitations()
   }, [])
+  
+  const handleViewList = (id: string)=>{
+    router.push(`/dashboard/invitation/list/${id}`)
+  }
 
   if (pageLoading) {
     return (
@@ -44,7 +51,7 @@ export default function Page() {
         </div>
         <div className="grid grid-cols-3 gap-4 p-5">
           {invitations.map((invitation: any) => (
-            <Card className="col-span-1" key={invitation._id}>
+            <Card className="col-span-1 bg-secondary/30" key={invitation._id}>
               <CardHeader>
                 <CardTitle className="capitalize">{invitation.invitationName}</CardTitle>
                 <CardDescription>
@@ -53,8 +60,8 @@ export default function Page() {
               </CardHeader>
               <CardContent></CardContent>
               <CardFooter className="flex justify-between">
-                <Button variant="outline">View Invitees</Button>
-                <Badge>{invitation.invitationList.length}</Badge>
+                <Button onClick={() => handleViewList(invitation._id)} variant="secondary">View Invitees</Button>
+                <Badge>{invitation.invitationList.length} Invitees</Badge>
               </CardFooter>
             </Card>
           ))}
