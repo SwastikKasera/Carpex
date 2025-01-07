@@ -17,6 +17,7 @@ const invitationZod = z.object({
   ),
   scheduleDate: z.string(),
   scheduleTime: z.string(),
+  timestamp: z.string(),
   orgId: z.string(),
 });
 
@@ -28,6 +29,7 @@ export async function POST(req: NextRequest) {
     if(!parsedBody.success) {
         return NextResponse.json({ error: parsedBody.error }, {status: 400});
     }
+    console.log("timestamp", parsedBody.data.timestamp)
     try {
         await connectDB()
         const invitation = new Invitation(parsedBody.data);

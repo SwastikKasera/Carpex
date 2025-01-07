@@ -13,6 +13,7 @@ import { Email } from "@/db/schema/EmailSchema";
 import { initializePulseCron } from "@/utils/pulsecron";
 import { addMinutes, format } from "date-fns";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
+import moment from "moment";
 
 const agentUpdateSchema = z.object({
     _id: z.string(),
@@ -105,19 +106,13 @@ export async function PATCH(){
 }
 
 export async function GET(){
-
-  const timeZone = 'Asia/Kolkata';
-  const currentDateTimeIST = new Date();
-  const formattedDate = format(currentDateTimeIST, "yyyy-MM-dd HH:mm")
-  const addedDate = addMinutes(formattedDate, 2)
-  const utcDate = fromZonedTime(formattedDate, timeZone)
-
-  console.log(utcDate);
   
   // Initialize PulseCron
-  const pulsecron = await initializePulseCron();
-
+  const localDateTime = `07/01/2025 22:10`;
+  const format = "DD/MM/YYYY HH:mm";
+  const utcDate = moment(localDateTime, format).utcOffset("+05:30").utc().format("YYYY-MM-DDTHH:mm:ss.SSSZ");
   // Schedule the job
-  await pulsecron.schedule("2025-01-07T15:40:00+00:00", "test", { date: "gg" });
+  const pulsecron = await initializePulseCron();
+  await pulsecron.schedule(utcDate, "test");
   return NextResponse.json({msg:"test finished"})
 }

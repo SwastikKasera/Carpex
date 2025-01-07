@@ -10,6 +10,7 @@ import { Gmail } from "@/db/schema/GmailSchema";
 import { decryptGmailToken } from "./EncryptDecrypt";
 import sendEmailUsingGmail from "./sendEmailUsingGmail";
 import { InvitationEmail } from "@/db/schema/InvitationEmail";
+import { format } from "date-fns";
 
 const pulsecron = new PulseCron({
   db: { address: process.env.MONGODB_URI as string, collection: "jobs" }
@@ -279,29 +280,31 @@ pulsecron.define("send-invitation-gmail", async (job) => {
 })
 
 pulsecron.define("start-invitation", async (job) => {
-  const { orgId, invitationEmailTemplateId, invitationList, scheduleDate, scheduleTime } = job.attrs.data.data
+  const { orgId, invitationEmailTemplateId, invitationList, scheduleDate, scheduleTime, timestamp } = job.attrs.data.data
   const invitationId = job.attrs.data.invitationId
   console.log("invitationId", invitationId)
-  const dateTime = new Date(`${scheduleDate}T${scheduleTime}`)
-  // @ts-ignore
-  const userGmailData = await Gmail.findOne({orgId});
-  // console.log("userGmailData", userGmailData)
-  const decryptRefreshToken = decryptGmailToken(userGmailData.refreshToken);
-  const oauth2Client = new google.auth.OAuth2(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
-    process.env.GOOGLE_REDIRECT_URL
-  );
-  oauth2Client.setCredentials({
-      refresh_token: decryptRefreshToken,
-  });
-  const { credentials } = await oauth2Client.refreshAccessToken()
+
+    // @ts-ignore
+    const userGmailData = await Gmail.findOne({orgId});
+    // console.log("userGmailData", userGmailData)
+    const decryptRefreshToken = decryptGmailToken(userGmailData.refreshToken);
+    const oauth2Client = new google.auth.OAuth2(
+      process.env.GOOGLE_CLIENT_ID,
+      process.env.GOOGLE_CLIENT_SECRET,
+      process.env.GOOGLE_REDIRECT_URL
+    );
+    oauth2Client.setCredentials({
+        refresh_token: decryptRefreshToken,
+    });
+    const { credentials } = await oauth2Client.refreshAccessToken()
   // console.log("credentials", JSON.stringify(credentials))
   // @ts-ignore
   const getEmailTemplate = await EmailTemplate.findOne({_id: invitationEmailTemplateId, orgId})
+  console.log("start-invi end");
+  
   invitationList.map((invi:any)=>{
     invi.buyerEmail.map((email:any)=>{
-      pulsecron.schedule(dateTime, "send-invitation-gmail", {
+      pulsecron.schedule(timestamp, "send-invitation-gmail", {
         to: email,
         orgId,
         invitationId,
@@ -319,7 +322,8 @@ pulsecron.define("start-invitation", async (job) => {
 
 pulsecron.define("test", async (job)=>{
   const {date} = job.attrs.data
-  console.log("date is this bro", date)
+  const currdate = Date.now()
+  console.log("date is:", date, format(currdate, "dd MM yyyy HH:mm"))
 })
 
 export const initializePulseCron = async () => {
