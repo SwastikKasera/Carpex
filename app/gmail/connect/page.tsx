@@ -1,11 +1,12 @@
 "use client"
-import { useEffect, useState } from "react"
+import { useEffect, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import axios from "axios"
 
-export default function Page() {
+function Page() {
   const searchParams = useSearchParams()
   const [isLoading, setIsLoading] = useState(false)
+
   useEffect(() => {
     const code = searchParams.get('code')
     const orgId = localStorage.getItem("orgId")
@@ -23,7 +24,7 @@ export default function Page() {
     if(code && orgId !== "" ){
         sendToken()
     }
-  }, [])
+  }, [searchParams])
 
   return (
     <div>
@@ -32,3 +33,14 @@ export default function Page() {
     </div>
   )
 }
+
+// Wrap the Page component in Suspense boundary for proper async handling
+const SuspenseWrapper = () => {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <Page />
+    </Suspense>
+  )
+}
+
+export default SuspenseWrapper

@@ -3,6 +3,7 @@ import { Workflow } from "@/db/schema/WorkflowSchema";
 import connectDB from "@/db/connection";
 import { z } from "zod";
 import { initializePulseCron } from "@/utils/pulsecron";
+import { add } from "date-fns";
 
 const workflowZod = z.object({
     orgId: z.string(),
@@ -30,7 +31,7 @@ const workflowZod = z.object({
     scheduleTime: z.string(),
     emailTemplateId: z.string(),
     followUp: z.array(z.object({
-        type: z.enum(["mail_seen", "mail_not_seen","attach_opened","attach_not_opened","conversational","promotional","other"]),
+        type: z.enum(["mail_seen", "mail_not_seen","attach_opened","attach_not_opened", "invitation"]),
         emailTemplateId: z.string(),
         timeStamp: z.string(),
     })),
@@ -38,8 +39,40 @@ const workflowZod = z.object({
     _id: z.string().optional(),
 });
 
-export async function GET(request: NextRequest) {
-    return NextResponse.json({ msg: "Hello, world!", success: true }, { status: 200 });
+export async function GET(req: NextRequest) {
+    const orgId = req.nextUrl.searchParams.get("orgId")
+    const workflowId = req.nextUrl.searchParams.get("workflowId")
+
+    if(!orgId || !workflowId){
+        return NextResponse.json({
+            msg:"orgId and workflow needed"
+        }, {status:400})
+    }
+    try {
+        await connectDB()
+        // @ts-ignore
+        const workflow = await Workflow.findOne({ _id: workflowId, orgId }).populate([
+            { path: "designData.designId" },
+            { path: "buyerData.buyerId" },
+            { path: "buyerData.agentId" },
+            // { path: "orgId" }
+        ]);
+
+        if(!workflow){
+            return NextResponse.json({
+                msg:"No Workflow found"
+            }, {status: 404})
+        }
+        return NextResponse.json({
+            msg:"Workflow found",
+            one_workflow: workflow
+        }, {status: 200})
+    } catch (error:any) {
+        return NextResponse.json({
+            msg:"Server Error in fetching single workflow data",
+            error: error.message
+        }, {status: 500})
+    }
 }
 
 export async function POST(request: NextRequest) {
@@ -52,13 +85,16 @@ export async function POST(request: NextRequest) {
     const saveData = new Workflow(parsedBody.data);
     await saveData.save();
     // console.log("saveData", saveData)
-    const { scheduleDate, scheduleTime } = parsedBody.data;
-    const jobTime = new Date(`${scheduleDate}T${scheduleTime}`);
-
     const pulsecron = await initializePulseCron();
-    const job = await pulsecron.schedule("now", "start-workflow", { workflowData: saveData });
+    await pulsecron.schedule("now", "start-workflow", { workflowData: saveData });
+    const dateTime = new Date(`${parsedBody.data.scheduleDate}T${parsedBody.data.scheduleTime}`)
 
-    // await pulsecron.schedule("now", "follow-up", { followUpData: parsedBody.data.followUp, workflowId: saveData._id, orgId: parsedBody.data.orgId });
+    // Convert to Date object and add 5 minutes
+    const adjustedDateTime = add(dateTime, { minutes: 5 });
+    console.log("hhghghgh", adjustedDateTime)
+    if(parsedBody.data.wantFollowUp){
+        await pulsecron.schedule(adjustedDateTime, "follow-up", { followUpData: parsedBody.data.followUp, workflowId: saveData._id.toString(), orgId: parsedBody.data.orgId });
+    }
     
     return NextResponse.json({ msg: "Workflow created successfully", success: true }, { status: 200 });
 }

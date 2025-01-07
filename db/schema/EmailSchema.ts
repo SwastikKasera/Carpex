@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const EmailSchema = new mongoose.Schema({
     to: {
-        type: [String],
+        type: String,
         required: true
     },
     from: {
@@ -36,6 +36,10 @@ const EmailSchema = new mongoose.Schema({
     emailTemplateId:{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'EmailTemplate'
+    },
+    buyerId:{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Buyer"
     },
     workflowId:{
         type: mongoose.Schema.Types.ObjectId,

@@ -18,17 +18,20 @@ const InvitationSchema = new mongoose.Schema(
           ref: "Buyer",
           required: true,
         },
-        invitationStatus: {
-          type: String,
-          enum: ["pending", "accepted", "rejected"],
-          default: "pending",
-        },
-        invitationSeen: {
-          type: Boolean,
-          default: false,
-        },
+        buyerEmail:{
+          type: [String],
+          required: true,
+        }
       },
     ],
+    scheduleDate: {
+      type: String,
+      required: true,
+    },
+    scheduleTime: {
+      type: String,
+      required: true,
+    },
     orgId:{
         type: mongoose.Schema.Types.ObjectId,
         ref: "Organization",

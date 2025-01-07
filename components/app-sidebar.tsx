@@ -3,15 +3,18 @@
 import * as React from "react"
 import {
   AudioWaveform,
-  BookOpen,
-  Bot,
+  CalendarFold,
+  ChartSpline,
   Command,
-  Frame,
   GalleryVerticalEnd,
+  Mail,
   Map,
   PieChart,
-  Settings2,
-  SquareTerminal,
+  Ratio,
+  TextSelect,
+  UserCheck,
+  Users,
+  Workflow,
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -54,22 +57,22 @@ const data = {
     {
       title: "Designs",
       url: "#",
-      icon: SquareTerminal,
+      icon: Ratio,
       items: [
         {
           title: "Create New Design",
-          url: "#",
+          url: "/dashboard/designs",
         },
         {
           title: "View All Design",
-          url: "#",
+          url: "/dashboard/designs/view",
         }
       ],
     },
     {
       title: "Buyers",
       url: "#",
-      icon: Bot,
+      icon: UserCheck ,
       items: [
         {
           title: "Add New Buyer",
@@ -77,14 +80,14 @@ const data = {
         },
         {
           title: "View All Buyer",
-          url: "/dashboard/buyers/all",
+          url: "/dashboard/buyers/view",
         }
       ],
     },
     {
       title: "Agents",
       url: "#",
-      icon: BookOpen,
+      icon: Users,
       items: [
         {
           title: "Add New Agent",
@@ -92,67 +95,63 @@ const data = {
         },
         {
           title: "View All Agent",
-          url: "/dashboard/agents/all",
+          url: "/dashboard/agents/view",
         }
       ],
     },
     {
       title: "Emails",
       url: "#",
-      icon: Settings2,
+      icon: Mail,
       items: [
         {
           title: "Show All Emails",
-          url: "#",
-        },
-        {
-          title: "View All Invitation",
-          url: "#",
+          url: "/dashboard/emails/view",
         }
       ],
     },
     {
       title: "Email Templates",
       url: "#",
-      icon: Settings2,
+      icon: TextSelect,
       items: [
         {
           title: "Create New Template",
-          url: "#",
+          url: "/dashboard/email-templates",
         },
         {
           title: "View All Templates",
-          url: "#",
+          url: "/dashboard/email-templates/view",
         }
       ],
     },
     {
       title: "Workflow",
       url: "#",
-      icon: Settings2,
+      icon: Workflow,
       items: [
         {
           title: "Create New Workflow",
-          url: "#",
+          url: "/dashboard/workflow",
         },
         {
           title: "Show All Workflow",
-          url: "#",
+          url: "/dashboard/workflow/view",
         }
       ],
     },
     {
       title: "Invitation",
       url: "#",
-      icon: Settings2,
+      icon: CalendarFold,
       items: [
         {
           title: "Create New Invitation",
-          url: "#",
+          url: "/dashboard/invitation",
         },
         {
           title: "View All Invitation",
-          url: "#",
+          url: "/dashboard/invitation/view",
         }
       ],
     },
@@ -161,7 +160,7 @@ const data = {
     {
       name: "Reports",
       url: "#",
-      icon: Frame,
+      icon: ChartSpline,
     },
     {
       name: "All Design Samples",

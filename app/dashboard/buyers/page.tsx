@@ -15,11 +15,10 @@ export default function Page() {
   const [agentDetails, setAgentDetails] = useState([]);
   const [formData, setFormData] = useState({
     orgId: "6748b23a924072f609f97197",
-    name: "",
+    companyName: "",
     email: [],
     phone: "",
-    state: "",
-    district: "",
+    country: "",
     address: "",
     agentIds: [],
   });
@@ -38,6 +37,13 @@ export default function Page() {
   };
 
   const handleAddEmail = () => {
+    // @ts-ignore
+    if (formData.email.includes(newEmail.trim())) {
+      toast({
+        title: "Email is already added",
+      });
+      return;
+    }
     if (newEmail.trim() !== "") {
       setFormData({
         ...formData,
@@ -91,17 +97,13 @@ export default function Page() {
     const token = Cookies.get("token");
     try {
       setLoading(true);
-      const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/agent`, formData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/buyer`, formData);
       toast({
-        title: resp.data.message,
+        title: resp.data.msg,
       });
-    } catch (error) {
+    } catch (error:any) {
       toast({
-        title: "Server error in creating agent",
+        title: error.msg,
       });
     } finally {
       setLoading(false);
@@ -118,20 +120,15 @@ export default function Page() {
 
   if (pageLoading) {
     return (
-      <>
-        <p>Loading.....</p>
-      </>
-    );
+      <div className="flex items-center justify-center h-screen">
+        <Loader className="w-5 h-5 animate-spin" />
+      </div>
+    )
   } else {
     return (
       <>
         <div className="p-5 pb-0">
-          <div>
-            <Button onClick={() => router.push("/dashboard")} variant="secondary">
-              <ChevronLeft /> Back
-            </Button>
-          </div>
-          <h1 className="text-2xl font-bold mt-3">Create Buyer</h1>
+          <h1 className="text-2xl font-bold ">Create Buyer</h1>
         </div>
         <div className="grid w-full grid-cols-3 gap-4 p-5">
           <div className="col-span-1">

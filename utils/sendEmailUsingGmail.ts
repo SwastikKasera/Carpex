@@ -1,6 +1,6 @@
 import { google } from 'googleapis';
 
-async function sendEmailUsingGmailAPI(to: string, subject: string, html: string, refreshToken: string, accessToken: string, userEmail: string) {
+async function sendEmailUsingGmailAPI(to: string, subject: string, html: string, refreshToken: string, accessToken: string) {
   try {
     const oauth2Client = new google.auth.OAuth2(
       process.env.GOOGLE_CLIENT_ID,
@@ -16,7 +16,6 @@ async function sendEmailUsingGmailAPI(to: string, subject: string, html: string,
     const gmail = google.gmail({ version: 'v1', auth: oauth2Client });
 
     const email = [
-      `From: ${userEmail}`,
       `To: ${to}`,
       `Subject: ${subject}`,
       'Content-Type: text/html; charset=UTF-8',

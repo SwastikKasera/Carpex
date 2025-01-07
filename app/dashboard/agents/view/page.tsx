@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast"
 import axios from "axios"
 import { useEffect, useState } from "react"
 import Cookies from "js-cookie"
-import { ChevronLeft, Eye, Loader, Pencil, Trash2, Search } from "lucide-react"
+import { ChevronLeft, Eye, Loader, Pencil, Search, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
@@ -72,20 +72,15 @@ export default function Page() {
 
   if (pageLoading) {
     return (
-      <>
-        <p>Loading...</p>
-      </>
+      <div className="flex items-center justify-center h-screen">
+        <Loader className="w-5 h-5 animate-spin" />
+      </div>
     )
   } else {
     return (
       <>
         <div className="p-5 pb-0">
-          <div>
-            <Button onClick={() => router.push("/dashboard")} variant="secondary">
-              <ChevronLeft /> Back
-            </Button>
-          </div>
-          <h1 className="mt-3 text-2xl font-bold">Your Agents</h1>
+          <h1 className=" text-2xl font-bold">Your Agents</h1>
         </div>
         <div className="mt-5">
           <div className="flex items-center justify-left gap-2 px-5">
@@ -99,12 +94,12 @@ export default function Page() {
           <Table>
             <TableCaption>A list of your agents.</TableCaption>
             <TableHeader>
-              <TableRow className="bg-neutral-800 hover:bg-neutral-800/90">
-                <TableHead className="w-[100px] text-neutral-100">Name</TableHead>
-                <TableHead className="text-neutral-100">Email</TableHead>
-                <TableHead className="text-neutral-100">Phone</TableHead>
-                <TableHead className="text-neutral-100">District</TableHead>
-                <TableHead className="text-neutral-100">State</TableHead>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Phone</TableHead>
+                <TableHead>District</TableHead>
+                <TableHead>State</TableHead>
                 <TableHead className="text-right text-neutral-100">Action</TableHead>
               </TableRow>
             </TableHeader>

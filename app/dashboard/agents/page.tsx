@@ -112,10 +112,7 @@ export default function Page() {
     return (
       <>
         <div className="p-5 pb-0">
-          <div>
-            <Button onClick={()=> router.push("/dashboard")} variant="secondary"><ChevronLeft/> Back</Button>
-          </div>
-          <h1 className="text-2xl font-bold mt-3">Create Agent</h1>
+          <h1 className="text-2xl font-bold ">Create Agent</h1>
         </div>
         <div className="grid w-full grid-cols-3 gap-4 p-5">
           <div className="col-span-1">
