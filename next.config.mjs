@@ -21,6 +21,27 @@ const config = withPlugins([[withBundleAnalyzer({ enabled: env.ANALYZE })]], {
       { source: "/ping", destination: "/api/health" },
     ]
   },
+  async headers() {
+    return [
+      {
+        source: "/api/:path*",
+        headers: [
+          {
+            key: "Access-Control-Allow-Origin",
+            value: "https://carpex-7avuv9cl7-ambushstars-projects.vercel.app/",
+          },
+          {
+            key: "Access-Control-Allow-Methods",
+            value: "GET, POST, PUT, DELETE", // Define allowed HTTP methods
+          },
+          {
+            key: "Access-Control-Allow-Headers",
+            value: "Content-Type, Authorization", // Define allowed headers
+          },
+        ],
+      },
+    ];
+  },
 })
 
 export default config
