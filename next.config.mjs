@@ -34,10 +34,10 @@ const config = withPlugins([[withBundleAnalyzer({ enabled: env.ANALYZE })]], {
             key: "Access-Control-Allow-Methods",
             value: "GET, POST, PUT, DELETE", // Define allowed HTTP methods
           },
-          {
-            key: "Access-Control-Allow-Headers",
-            value: "Content-Type, Authorization", // Define allowed headers
-          },
+          // {
+          //   key: "Access-Control-Allow-Headers",
+          //   value: "Content-Type, Authorization", // Define allowed headers
+          // },
         ],
       },
     ];
