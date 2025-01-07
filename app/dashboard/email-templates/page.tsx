@@ -8,38 +8,33 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import axios from "axios"
-import "react-quill/dist/quill.snow.css" // Import Quill.js styles
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { ChevronLeft, Loader } from "lucide-react"
+import { Loader } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { Quill } from "react-quill"
 
-const ReactQuill = dynamic(() => import("react-quill"), {
-  ssr: false,
-  loading: () => <p>Loading editor...</p>
-});
-
-// Import styles only on client side
-const QuillWrapper = () => {
-  if (typeof window !== "undefined") {
-    require("react-quill/dist/quill.snow.css");
+// Dynamically import ReactQuill with no SSR
+const ReactQuill = dynamic(
+  async () => {
+    const { default: RQ } = await import("react-quill")
+    // Import Quill styles on client side only
+    if (typeof window !== "undefined") {
+      await import("react-quill/dist/quill.snow.css")
+    }
+    return function comp({ forwardedRef, ...props }) {
+      return <RQ ref={forwardedRef} {...props} />
+    }
+  },
+  {
+    ssr: false,
+    loading: () => <p>Loading editor...</p>
   }
-  return null;
-};
+)
 
-// Custom font sizes
-const Size = Quill.import("attributors/style/size");
-Size.whitelist = [
-  "8px", "10px", "12px", "14px", "16px", "18px", "20px", "24px", 
-  "28px", "32px", "36px", "40px", "48px", "60px",
-];
-Quill.register(Size, true);
-
-// Quill modules configuration
+// Quill modules configuration - moved outside component
 const quillModules = {
   toolbar: [
-    [{ font: [] }, { size: Size.whitelist }],
+    [{ font: [] }, { size: ["small", "normal", "large", "huge"] }],
     ["bold", "italic", "underline", "strike"],
     [{ color: [] }, { background: [] }],
     [{ script: "sub" }, { script: "super" }],
@@ -48,7 +43,7 @@ const quillModules = {
     ["link", "image"],
     ["clean"],
   ],
-};
+}
 
 function EmailTemplate() {
   const [formData, setFormData] = useState({
@@ -91,7 +86,6 @@ function EmailTemplate() {
       ...formData,
       body: value,
     })
-    console.log(formData.body)
   }
 
   const handleSubmit = async () => {
@@ -130,7 +124,7 @@ function EmailTemplate() {
   return (
     <div className="p-6">
       <div className="pb-4">
-        <h1 className=" text-2xl font-bold">Create Email Templates</h1>
+        <h1 className="text-2xl font-bold">Create Email Templates</h1>
       </div>
       <div className="grid grid-cols-1 gap-4">
         <div>
@@ -167,7 +161,10 @@ function EmailTemplate() {
           </p>
           <ul className="mt-2 flex items-start justify-start gap-3">
             {variables.map((variable) => (
-              <Badge className="bg-zinc-50 text-black hover:bg-zinc-100" key={variable.placeholder}>
+              <Badge 
+                className="bg-zinc-50 text-black hover:bg-zinc-100" 
+                key={variable.placeholder}
+              >
                 {variable.placeholder}
               </Badge>
             ))}
@@ -187,15 +184,15 @@ function EmailTemplate() {
 
         <div>
           <Label>Email Body</Label>
-          {typeof window !== "undefined" && (
+          <div className="mt-2">
             <ReactQuill
               theme="snow"
               value={formData.body}
               onChange={handleBodyChange}
-              placeholder="Write your email content here..."
               modules={quillModules}
+              placeholder="Write your email content here..."
             />
-          )}
+          </div>
         </div>
 
         <div className="flex justify-end">
@@ -207,18 +204,17 @@ function EmailTemplate() {
     </div>
   )
 }
-const QuillLoading = () => (
-    <div className="flex items-center justify-center h-screen">
-      <Loader className="w-5 h-5 animate-spin" />
-    </div>
-);
 
-export default function Page(){
+const QuillLoading = () => (
+  <div className="flex items-center justify-center h-screen">
+    <Loader className="w-5 h-5 animate-spin" />
+  </div>
+)
+
+export default function Page() {
   return (
-    <>
     <Suspense fallback={<QuillLoading />}>
-      <EmailTemplate/>
+      <EmailTemplate />
     </Suspense>
-    </>
   )
 }
