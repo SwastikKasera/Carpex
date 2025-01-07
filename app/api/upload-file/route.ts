@@ -57,12 +57,12 @@ export async function POST(req:any) {
   }
 }
 
-export async function GET(){
-  await b2.authorize();
-  const { data } = await b2.listFileNames({
-    bucketId: process.env.B2_BUCKET_ID!,
-    startFileName: '123orid/'
-  })
+// export async function GET(){
+//   await b2.authorize();
+//   const { data } = await b2.listFileNames({
+//     bucketId: process.env.B2_BUCKET_ID!,
+//     startFileName: '123orid/'
+//   })
 
-  return NextResponse.json({data})
-}
+//   return NextResponse.json({data})
+// }

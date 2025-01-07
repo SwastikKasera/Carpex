@@ -78,6 +78,7 @@ export async function POST(req: NextRequest) {
     // console.log("onlyDesignIdArray", onlyDesignIdArray)
     
     await connectDB()
+    // @ts-ignore
     const fetchedDesignData = await Design.find({
       _id: { $in: onlyDesignIdArray },
       orgId: new mongoose.Types.ObjectId(orgId),

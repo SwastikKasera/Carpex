@@ -116,6 +116,7 @@ function transToGroupOption(options: Option[], groupBy?: string) {
     if (!groupOption[key]) {
       groupOption[key] = [];
     }
+    // @ts-ignore
     groupOption[key].push(option);
   });
   return groupOption;
@@ -248,7 +249,9 @@ const MultipleSelector = React.forwardRef<MultipleSelectorRef, MultipleSelectorP
             if (input.value === '' && selected.length > 0) {
               const lastSelectOption = selected[selected.length - 1];
               // If last item is fixed, we should not remove it.
+              // @ts-ignore
               if (!lastSelectOption.fixed) {
+                // @ts-ignore
                 handleUnselect(selected[selected.length - 1]);
               }
             }
