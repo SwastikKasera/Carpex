@@ -6,18 +6,18 @@ import connectDB from "@/db/connection";
 export async function GET(req: NextRequest) {
   try {
     // Parse query parameters
-    const orgId = req.nextUrl.searchParams.get("orgId");
-    const to = req.nextUrl.searchParams.get("to");
-    const from = req.nextUrl.searchParams.get("from");
-    const subject = req.nextUrl.searchParams.get("subject");
-    const emailSent = req.nextUrl.searchParams.get("emailSent") ?? "true";
-    const emailSeen = req.nextUrl.searchParams.get("emailSeen");
-    const pdfSeen = req.nextUrl.searchParams.get("pdfSeen");
-    const pdfDownloaded = req.nextUrl.searchParams.get("pdfDownloaded");
-    const search = req.nextUrl.searchParams.get("search");
-    const page = parseInt(req.nextUrl.searchParams.get("page") || "1", 10);
-    const limit = parseInt(req.nextUrl.searchParams.get("limit") || "10", 10);
-
+    const url = new URL(req.url);
+    const orgId = url.searchParams.get("orgId");
+    const to = url.searchParams.get("to");
+    const from = url.searchParams.get("from");
+    const subject = url.searchParams.get("subject");
+    const emailSent = url.searchParams.get("emailSent") ?? "true";
+    const emailSeen = url.searchParams.get("emailSeen");
+    const pdfSeen = url.searchParams.get("pdfSeen");
+    const pdfDownloaded = url.searchParams.get("pdfDownloaded");
+    const search = url.searchParams.get("search");
+    const page = parseInt(url.searchParams.get("page") || "1", 10);
+    const limit = parseInt(url.searchParams.get("limit") || "10", 10);
     // Ensure orgId is provided
     if (!orgId) {
       return NextResponse.json(
