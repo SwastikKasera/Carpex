@@ -8,7 +8,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import axios from "axios"
-import ReactQuill from "react-quill"
 import "react-quill/dist/quill.snow.css" // Import Quill.js styles
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -16,44 +15,40 @@ import { ChevronLeft } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Quill } from "react-quill"
 
+const ReactQuill = dynamic(() => import("react-quill"), {
+  ssr: false,
+  loading: () => <p>Loading editor...</p>
+});
+
+// Import styles only on client side
+const QuillWrapper = () => {
+  if (typeof window !== "undefined") {
+    require("react-quill/dist/quill.snow.css");
+  }
+  return null;
+};
+
 // Custom font sizes
-const Size = Quill.import("attributors/style/size")
+const Size = Quill.import("attributors/style/size");
 Size.whitelist = [
-  "8px", "10px", "12px", "14px", "16px", "18px", "20px", "24px", "28px", "32px", "36px", "40px", "48px", "60px",
-]
-Quill.register(Size, true)
+  "8px", "10px", "12px", "14px", "16px", "18px", "20px", "24px", 
+  "28px", "32px", "36px", "40px", "48px", "60px",
+];
+Quill.register(Size, true);
 
-// Custom font size dropdown items
-const fontSizeOptions = [
-  { label: "8px", value: "8px" },
-  { label: "10px", value: "10px" },
-  { label: "12px", value: "12px" },
-  { label: "14px", value: "14px" },
-  { label: "16px", value: "16px" },
-  { label: "18px", value: "18px" },
-  { label: "20px", value: "20px" },
-  { label: "24px", value: "24px" },
-  { label: "28px", value: "28px" },
-  { label: "32px", value: "32px" },
-  { label: "36px", value: "36px" },
-  { label: "40px", value: "40px" },
-  { label: "48px", value: "48px" },
-  { label: "60px", value: "60px" },
-]
-
-// Quill toolbar options with custom font size dropdown
+// Quill modules configuration
 const quillModules = {
   toolbar: [
-    [{ font: [] }, { size: Size.whitelist }], // Font styles and sizes
-    ["bold", "italic", "underline", "strike"], // Text formatting
-    [{ color: [] }, { background: [] }], // Text color and highlight
-    [{ script: "sub" }, { script: "super" }], // Subscript / superscript
-    [{ list: "ordered" }, { list: "bullet" }], // Lists
-    [{ align: [] }], // Alignment
-    ["link", "image"], // Links and images
-    ["clean"], // Remove formatting
+    [{ font: [] }, { size: Size.whitelist }],
+    ["bold", "italic", "underline", "strike"],
+    [{ color: [] }, { background: [] }],
+    [{ script: "sub" }, { script: "super" }],
+    [{ list: "ordered" }, { list: "bullet" }],
+    [{ align: [] }],
+    ["link", "image"],
+    ["clean"],
   ],
-}
+};
 
 export default function Page() {
   const [formData, setFormData] = useState({
@@ -192,13 +187,15 @@ export default function Page() {
 
         <div>
           <Label>Email Body</Label>
-          <ReactQuill
-            theme="snow"
-            value={formData.body}
-            onChange={handleBodyChange}
-            placeholder="Write your email content here..."
-            modules={quillModules} // Apply custom modules here
-          />
+          {typeof window !== "undefined" && (
+            <ReactQuill
+              theme="snow"
+              value={formData.body}
+              onChange={handleBodyChange}
+              placeholder="Write your email content here..."
+              modules={quillModules}
+            />
+          )}
         </div>
 
         <div className="flex justify-end">
