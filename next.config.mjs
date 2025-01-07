@@ -28,7 +28,7 @@ const config = withPlugins([[withBundleAnalyzer({ enabled: env.ANALYZE })]], {
         headers: [
           {
             key: "Access-Control-Allow-Origin",
-            value: "https://carpex-7avuv9cl7-ambushstars-projects.vercel.app/",
+            value: "https://carpex-dev.vercel.app",
           },
           {
             key: "Access-Control-Allow-Methods",
