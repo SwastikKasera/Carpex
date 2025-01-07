@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { Suspense, useState } from "react"
 import dynamic from "next/dynamic"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -11,7 +11,7 @@ import axios from "axios"
 import "react-quill/dist/quill.snow.css" // Import Quill.js styles
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { ChevronLeft } from "lucide-react"
+import { ChevronLeft, Loader } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Quill } from "react-quill"
 
@@ -50,7 +50,7 @@ const quillModules = {
   ],
 };
 
-export default function Page() {
+function EmailTemplate() {
   const [formData, setFormData] = useState({
     name: "",
     subject: "",
@@ -205,5 +205,20 @@ export default function Page() {
         </div>
       </div>
     </div>
+  )
+}
+const QuillLoading = () => (
+    <div className="flex items-center justify-center h-screen">
+      <Loader className="w-5 h-5 animate-spin" />
+    </div>
+);
+
+export default function Page(){
+  return (
+    <>
+    <Suspense fallback={<QuillLoading />}>
+      <EmailTemplate/>
+    </Suspense>
+    </>
   )
 }
