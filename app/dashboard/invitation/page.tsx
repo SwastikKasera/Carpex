@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -10,6 +10,8 @@ import axios from "axios";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { DateTimePicker } from "@/components/ui/DateTimePicker";
+import { format, formatISO, parse } from "date-fns";
+import { fromZonedTime } from "date-fns-tz";
 
 function Page() {
   const {toast} = useToast()
@@ -131,11 +133,26 @@ function Page() {
     }
   };
 
-  const handleDateTimeChange = (date: Date | undefined) => {
-    setSelectedDateTime(date);
-    console.log("Selected date and time:", date); // Do something with the date
+  const handleDateTimeChange = (formattedDateTime: { date: string; time: string }) => {
+    const { date, time } = formattedDateTime;
+  
+    const timeZone = "Asia/Kolkata";
+  
+    // Combine date and time into a single string
+    const localDateTime = `${date} ${time}`;
+  
+    // Parse the local datetime string in IST
+    const parsedDate = parse(localDateTime, "dd/MM/yyyy HH:mm", new Date());
+  
+    // Convert the parsed date to UTC
+    const utcDateTime = fromZonedTime(parsedDate, timeZone);
+  
+    console.log("Local Date-Time:", localDateTime, parsedDate);
+    console.log("UTC Date-Time:", utcDateTime.toString(), formatISO(utcDateTime));
+  
+    // Do something with the UTC date-time
+    setSelectedDateTime(utcDateTime);
   };
-
   return (
     <>
       <div className="p-5 pb-0">

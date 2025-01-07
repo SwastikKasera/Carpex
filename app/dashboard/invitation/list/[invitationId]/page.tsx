@@ -58,8 +58,8 @@ export default function Page({ params }: { params: { invitationId: string } }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {inviList.map((invi:any)=> (
-              <TableRow>
+            {inviList.map((invi:any, idx:number)=> (
+              <TableRow key={idx}>
                 <TableCell>{invi.to}</TableCell>
                 <TableCell>{invi.subject}</TableCell>
                 <TableCell>

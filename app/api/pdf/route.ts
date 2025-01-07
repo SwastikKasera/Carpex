@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json() as RequestBody;
     const { pdfTemplateId, designData, orgId } = body;
 
-    console.log("body", { pdfTemplateId, designData, orgId });
+    // console.log("body", { pdfTemplateId, designData, orgId });
     // Validate pdfTemplateId
     if (!pdfTemplateId || !templates[pdfTemplateId]) {
       return NextResponse.json(
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
       _id: { $in: onlyDesignIdArray },
       orgId: new mongoose.Types.ObjectId(orgId),
     });
-    console.log("fetchedDesignData", fetchedDesignData);
+    // console.log("fetchedDesignData", fetchedDesignData);
     const updatedDesignData = fetchedDesignData.map((design: any, index: number) => {
       const designDoc = design.toObject();
     
@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
     });
 
     const parsedDesignData = designDataZod.safeParse(updatedDesignData);
-    console.log("finalDesignData", parsedDesignData.data);
+    // console.log("finalDesignData", parsedDesignData.data);
 
     if (!parsedDesignData.success) {
       return NextResponse.json({ msg: "Invalid request body", success: false, error: parsedDesignData.error }, { status: 400 });
@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
       throw new Error("SelectedTemplate is not a valid React component");
     }
 
-    console.log("parsed data", parsedDesignData.data);
+    // console.log("parsed data", parsedDesignData.data);
     // Generate PDF stream using @react-pdf/renderer
     const pdfStream = await renderToStream(
       React.createElement<TemplateProps>(SelectedTemplate, { templateData: parsedDesignData.data })

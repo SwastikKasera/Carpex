@@ -3,6 +3,7 @@ import { Workflow } from "@/db/schema/WorkflowSchema";
 import connectDB from "@/db/connection";
 import { z } from "zod";
 import { initializePulseCron } from "@/utils/pulsecron";
+import { add } from "date-fns";
 
 const workflowZod = z.object({
     orgId: z.string(),
@@ -54,7 +55,7 @@ export async function GET(req: NextRequest) {
             { path: "designData.designId" },
             { path: "buyerData.buyerId" },
             { path: "buyerData.agentId" },
-            { path: "orgId" }
+            // { path: "orgId" }
         ]);
 
         if(!workflow){
@@ -84,13 +85,16 @@ export async function POST(request: NextRequest) {
     const saveData = new Workflow(parsedBody.data);
     await saveData.save();
     // console.log("saveData", saveData)
-    const { scheduleDate, scheduleTime } = parsedBody.data;
-    const jobTime = new Date(`${scheduleDate}T${scheduleTime}`);
-
     const pulsecron = await initializePulseCron();
-    const job = await pulsecron.schedule("now", "start-workflow", { workflowData: saveData });
+    await pulsecron.schedule("now", "start-workflow", { workflowData: saveData });
+    const dateTime = new Date(`${parsedBody.data.scheduleDate}T${parsedBody.data.scheduleTime}`)
 
-    // await pulsecron.schedule("now", "follow-up", { followUpData: parsedBody.data.followUp, workflowId: saveData._id, orgId: parsedBody.data.orgId });
+    // Convert to Date object and add 5 minutes
+    const adjustedDateTime = add(dateTime, { minutes: 5 });
+    console.log("hhghghgh", adjustedDateTime)
+    if(parsedBody.data.wantFollowUp){
+        await pulsecron.schedule(adjustedDateTime, "follow-up", { followUpData: parsedBody.data.followUp, workflowId: saveData._id.toString(), orgId: parsedBody.data.orgId });
+    }
     
     return NextResponse.json({ msg: "Workflow created successfully", success: true }, { status: 200 });
 }

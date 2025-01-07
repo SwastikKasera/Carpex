@@ -1,11 +1,9 @@
 import connectDB from "@/db/connection";
 import { Email } from "@/db/schema/EmailSchema";
-import { useSearchParams } from "next/navigation";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
-    const searchParams = useSearchParams()
-    const emailObjectId = searchParams.get("emailId")
+    const emailObjectId = request.nextUrl.searchParams.get("emailId")
 
     try {
         await connectDB()

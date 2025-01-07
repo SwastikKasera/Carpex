@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast"
 import axios from "axios"
 import { useEffect, useState } from "react"
 import Cookies from "js-cookie"
-import { ChevronLeft, Eye, Loader, Pencil, Trash2, Search } from "lucide-react"
+import { ChevronLeft, Eye, Loader, Pencil, Search, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 

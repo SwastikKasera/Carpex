@@ -4,7 +4,7 @@ import { AppSidebar } from "@/components/app-sidebar"
 import { ModeToggle } from "@/components/ui/mode-toggle"
 import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
-import { ChevronLeft, DollarSign, Euro, ChevronsUp, ChevronsDown } from "lucide-react"
+import { ChevronLeft, ChevronsDown, ChevronsUp, DollarSign, Euro } from "lucide-react"
 import { useEffect, useState } from "react"
 import axios from "axios"
 

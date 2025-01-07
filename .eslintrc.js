@@ -58,10 +58,10 @@ module.exports = {
           },
         ],
         pathGroupsExcludedImportTypes: ["internal"],
-        alphabetize: {
-          order: "asc",
-          caseInsensitive: true,
-        },
+        // alphabetize: {
+        //   order: ,
+        //   caseInsensitive: true,
+        // },
       },
     ],
   },

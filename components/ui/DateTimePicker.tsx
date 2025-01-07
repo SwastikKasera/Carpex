@@ -1,5 +1,5 @@
 "use client";
- 
+
 import * as React from "react";
 import { CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
@@ -15,21 +15,23 @@ import {
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 interface DateTimePickerProps {
-  onDateTimeChange: (date: Date | undefined) => void;
+  onDateTimeChange: (formattedDateTime: { date: string; time: string }) => void;
 }
 
 export function DateTimePicker({ onDateTimeChange }: DateTimePickerProps) {
   const [date, setDate] = React.useState<Date>();
   const [isOpen, setIsOpen] = React.useState(false);
- 
   const hours = Array.from({ length: 12 }, (_, i) => i + 1);
   const handleDateSelect = (selectedDate: Date | undefined) => {
     if (selectedDate) {
       setDate(selectedDate);
-      onDateTimeChange(selectedDate);
+      onDateTimeChange({
+        date: format(selectedDate, "dd/MM/yyyy"),
+        time: format(selectedDate, "HH:mm"),
+      });
     }
   };
- 
+
   const handleTimeChange = (
     type: "hour" | "minute" | "ampm",
     value: string
@@ -37,22 +39,25 @@ export function DateTimePicker({ onDateTimeChange }: DateTimePickerProps) {
     if (date) {
       const newDate = new Date(date);
       if (type === "hour") {
+        const hour = parseInt(value);
+        const currentHours = newDate.getHours();
         newDate.setHours(
-          (parseInt(value) % 12) + (newDate.getHours() >= 12 ? 12 : 0)
+          hour % 12 + (currentHours >= 12 ? 12 : 0) // Add 12 for PM
         );
       } else if (type === "minute") {
         newDate.setMinutes(parseInt(value));
       } else if (type === "ampm") {
         const currentHours = newDate.getHours();
-        newDate.setHours(
-          value === "PM" ? currentHours + 12 : currentHours - 12
-        );
+        newDate.setHours(value === "PM" ? currentHours + 12 : currentHours - 12);
       }
       setDate(newDate);
-      onDateTimeChange(newDate);
+      onDateTimeChange({
+        date: format(newDate, "dd/MM/yyyy"),
+        time: format(newDate, "HH:mm"),
+      });
     }
   };
- 
+
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
@@ -65,7 +70,7 @@ export function DateTimePicker({ onDateTimeChange }: DateTimePickerProps) {
         >
           <CalendarIcon className="mr-2 h-4 w-4" />
           {date ? (
-            format(date, "dd/MM/yyyy hh:mm aa")
+            `${format(date, "dd/MM/yyyy")} ${format(date, "hh:mm aa")}`
           ) : (
             <span>DD/MM/YYYY hh:mm aa</span>
           )}

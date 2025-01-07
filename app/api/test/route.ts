@@ -9,6 +9,10 @@ import { Gmail } from "@/db/schema/GmailSchema";
 import { decryptGmailToken } from "@/utils/EncryptDecrypt";
 import mongoose from "mongoose";
 import { Design } from "@/db/schema/DesignSchema";
+import { Email } from "@/db/schema/EmailSchema";
+import { initializePulseCron } from "@/utils/pulsecron";
+import { addMinutes, format } from "date-fns";
+import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 
 const agentUpdateSchema = z.object({
     _id: z.string(),
@@ -98,4 +102,22 @@ export async function PATCH(){
     });
     console.log("fetchedDesignData", fetchedDesignData)
     return NextResponse.json({msg:"all designed fetched", fetchedDesignData})
+}
+
+export async function GET(){
+
+  const timeZone = 'Asia/Kolkata';
+  const currentDateTimeIST = new Date();
+  const formattedDate = format(currentDateTimeIST, "yyyy-MM-dd HH:mm")
+  const addedDate = addMinutes(formattedDate, 2)
+  const utcDate = fromZonedTime(formattedDate, timeZone)
+
+  console.log(utcDate);
+  
+  // Initialize PulseCron
+  const pulsecron = await initializePulseCron();
+
+  // Schedule the job
+  await pulsecron.schedule("2025-01-07T15:40:00+00:00", "test", { date: "gg" });
+  return NextResponse.json({msg:"test finished"})
 }

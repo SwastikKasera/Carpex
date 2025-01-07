@@ -23,8 +23,8 @@ pulsecron.define("start-workflow", async (job: any) => {
   const { orgId, buyerData, scheduleDate, scheduleTime, emailTemplateId, designData, pdfTemplateId, designUnit, sendDirectToAgent, addAgentInCc } = workflowData;
   const dateTime = new Date(`${scheduleDate}T${scheduleTime}`)
   await connectDB();
-  console.log("designData in cron");
-  console.dir(designData,{ depth: null, colors: true });
+  // console.log("designData in cron");
+  // console.dir(designData,{ depth: null, colors: true });
   // @ts-ignore
   const template = await EmailTemplate.findOne({_id:emailTemplateId, orgId})
   try {
@@ -48,7 +48,7 @@ pulsecron.define("start-workflow", async (job: any) => {
       refresh_token: decryptRefreshToken,
   });
   const { credentials } = await oauth2Client.refreshAccessToken()
-  console.log("credentials", JSON.stringify(credentials))
+  // console.log("credentials", JSON.stringify(credentials))
   if(sendDirectToAgent === true){
     buyerData.map((b: any)=> {
       b.agentEmail.map(async (am: any)=> {
@@ -120,59 +120,6 @@ pulsecron.define("start-workflow", async (job: any) => {
   }
 });
 
-pulsecron.define("send-email", async (job: any, done: any) => {
-  const { to, cc, orgId, workflowId, emailTemplateId, templateBody, templateSubject, buyerId, agentId  } = job.attrs.data;
-  await connectDB();
-  // agentId ke liye variable replace func bana lena baad me
-  const email = new Email({
-    to,
-    from: "",
-    cc,
-    subject: "",
-    html: "",
-    orgId,
-    workflowId,
-    emailTemplateId,
-    emailSent: false
-  });
-  
-  try {
-    await email.save()
-  } catch (error: any) {
-    console.error(`Error saving email: ${error.message}`);
-    return
-  }
-
-  const emailId = email._id;
-  
-  const { replacedSubject, replacedBody, orgEmailToSend } = await emailVariableReplace(templateBody, buyerId, orgId, templateSubject);
-  email.from = orgEmailToSend;
-  email.subject = replacedSubject;
-  email.html = replacedBody;
-  email.emailSent = true;
-  await email.save();
-
-  try {
-      const { data, error } = await resend.emails.send({
-        // from: "Carpex <obeetee@askleaf.in>" || orgEmailToSend,
-        from: "Carpex <obeetee@askleaf.in>",
-        to,
-        cc,
-        subject: replacedSubject,
-        html: replacedBody
-      });
-      console.log("email send", to, "data", data, "error", error)
-
-  } catch (error: any) {
-    console.error(`Error sending email: ${error.message}`);
-    return done(error);
-  }
-
-  done()
-}, {
-  concurrency: 2 // it is set to 2 because of resend rate limit
-});
-
 pulsecron.define("send-gmail", async (job: any, done: any) => {
   const { to, cc, orgId, workflowId, emailTemplateId, templateBody, templateSubject, buyerId, agentId, refreshToken, accessToken  } = job.attrs.data;
   await connectDB();
@@ -184,6 +131,7 @@ pulsecron.define("send-gmail", async (job: any, done: any) => {
     subject: "",
     html: "",
     orgId,
+    buyerId,
     workflowId,
     emailTemplateId,
     emailSent: false
@@ -209,7 +157,7 @@ pulsecron.define("send-gmail", async (job: any, done: any) => {
 
   try {
     await sendEmailUsingGmail(to, replacedSubject, replacedBody, refreshToken, accessToken)
-    console.log("gmail send", to)
+    // console.log("gmail send", to)
 
   } catch (error: any) {
     console.error(`Error sending email: ${error.message}`);
@@ -225,39 +173,87 @@ pulsecron.define("send-gmail", async (job: any, done: any) => {
 pulsecron.define("follow-up", async (job: any) => {
   const { followUpData, workflowId, orgId } = job.attrs.data;
   await connectDB();
+  console.log("======= followup-started ===========", workflowId, orgId)
 
-  // @ts-ignore
-  const emailList = await Email.find({ workflowId, orgId }, {subject: 0, html: 0});
+    // @ts-ignore
+    const emailList = await Email.find({ workflowId, orgId });
+    console.log("========= email lists", emailList)
   // @ts-ignore
   const emailTemplateList = await EmailTemplate.find({ _id: { $in: followUpData.map((f: any) => f.emailTemplateId) }, orgId });
-  console.log("emailTemplateList",emailTemplateList)
+  // console.log("emailTemplateList",emailTemplateList)
 
+  const templatesByType = emailTemplateList.reduce((acc: any, template: any) => {
+    acc[template.type] = template;
+    return acc;
+  }, {});
+
+  const mail_seen_template = templatesByType["mail_seen"];
+  const mail_not_seen_template = templatesByType["mail_not_seen"];
+  const pdf_seen_template = templatesByType["attach_opened"];
+  const pdf_not_seen_template = templatesByType["attach_not_opened"];
+
+  // console.log("======== all temp", mail_seen_template, mail_not_seen_template, pdf_seen_template, pdf_not_seen_template)
   emailList.map(async (email: any) => {
     if(email.emailSeen === true){
       if(followUpData.type === "mail_seen"){
-        pulsecron.schedule(new Date(followUpData.timeStamp), "send-followup-email", { email })
+        const {replacedBody, replacedSubject} = await emailVariableReplace(mail_seen_template.body, emailList.buyerId, orgId, mail_seen_template.subject);
+        pulsecron.schedule(new Date(followUpData.timeStamp), "send-followup-email", { email, replacedBody, replacedSubject, orgId, workflowId })
       }
     }
     else if(email.emailSeen === false){
       if(followUpData.type === "mail_not_seen"){
-        pulsecron.schedule(new Date(followUpData.timeStamp), "send-followup-email", { email })
+        const {replacedBody, replacedSubject} = await emailVariableReplace(mail_not_seen_template.body, emailList.buyerId, orgId, mail_not_seen_template.subject);
+        pulsecron.schedule(new Date(followUpData.timeStamp), "send-followup-email", { email, replacedBody, replacedSubject, orgId, workflowId })
       }
     } else if(email.pdfSeen === true){
       if(followUpData.type === "attach_opened"){
-        pulsecron.schedule(new Date(followUpData.timeStamp), "send-followup-email", { email })
+        const {replacedBody, replacedSubject} = await emailVariableReplace(pdf_seen_template.body, emailList.buyerId, orgId, pdf_seen_template.subject);
+        pulsecron.schedule(new Date(followUpData.timeStamp), "send-followup-email", { email, replacedBody, replacedSubject, orgId, workflowId })
       }
     } else if(email.pdfSeen === false){
       if(followUpData.type === "attach_not_opened"){
-        pulsecron.schedule(new Date(followUpData.timeStamp), "send-followup-email", { email })
+        const {replacedBody, replacedSubject} = await emailVariableReplace(pdf_not_seen_template.body, emailList.buyerId, orgId, pdf_not_seen_template.subject);
+        pulsecron.schedule(new Date(followUpData.timeStamp), "send-followup-email", { email, replacedBody, replacedSubject, orgId, workflowId })
       }
     }
   });
 });
 
 pulsecron.define("send-followup-email", async (job: any) => {
-  const { email } = job.attrs.data;
-}, {
-  concurrency: 2
+  const { email, replacedBody, replacedSubject, orgId, workflowId } = job.attrs.data;
+  console.dir(email, {depth: null, colors: true})
+
+  const buyerId = email.buyerId.toString()
+  const followUpEmail = new Email({
+    to:email.to,
+    subject:replacedSubject,
+    html:replacedBody,
+    orgId,
+    buyerId,
+    workflowId
+  })
+
+  await followUpEmail.save()
+  //@ts-ignore
+  await Email.findByIdAndUpdate({_id: email._id.toString()}, {
+    followUpEmailId: followUpEmail._id
+  })
+  //@ts-ignore
+  const userGmailData = await Gmail.findOne({orgId});
+  console.log("userGmailData", userGmailData)
+  const decryptRefreshToken = decryptGmailToken(userGmailData.refreshToken);
+  const oauth2Client = new google.auth.OAuth2(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    process.env.GOOGLE_REDIRECT_URL
+  );
+  oauth2Client.setCredentials({
+    refresh_token: decryptRefreshToken,
+  });
+  const { credentials } = await oauth2Client.refreshAccessToken()
+  //@ts-ignore
+  await sendEmailUsingGmail(email.to, replacedSubject, replacedBody, credentials.refresh_token || decryptRefreshToken, credentials.access_token)
+  console.log("follow up email sent", email.to)
 })
 
 pulsecron.define("send-invitation-gmail", async (job) => {
@@ -318,6 +314,12 @@ pulsecron.define("start-invitation", async (job) => {
       })
     })
   })
+})
+
+
+pulsecron.define("test", async (job)=>{
+  const {date} = job.attrs.data
+  console.log("date is this bro", date)
 })
 
 export const initializePulseCron = async () => {
