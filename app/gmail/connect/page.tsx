@@ -13,7 +13,7 @@ function Page() {
     const sendToken = async () => {
       try{
         setIsLoading(true)
-        const connectGmail = await axios.post("/api/gmail/exchange", { code, orgId })
+        const connectGmail = await axios.post("/api/gmail/exchange", { code, orgId:"6748b23a924072f609f97197" })
         console.log(connectGmail.data)
       }catch(error){
         console.log(error)

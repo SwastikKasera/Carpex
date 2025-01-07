@@ -9,9 +9,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import axios from "axios";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
+import moment from "moment";
 import { DateTimePicker } from "@/components/ui/DateTimePicker";
-import { format, formatISO, parse } from "date-fns";
-import { fromZonedTime } from "date-fns-tz";
 
 function Page() {
   const {toast} = useToast()
@@ -24,7 +23,7 @@ function Page() {
     templateId: "",
   });
   const [emailTemplates, setEmailTemplates] = useState([]);
-  const [selectedDateTime, setSelectedDateTime] = useState<Date | undefined>();
+  const [selectedDateTime, setSelectedDateTime] = useState("");
   const [buyers, setBuyers] = useState([]);
   const [selectedEmails, setSelectedEmails] = useState({});
 
@@ -113,6 +112,7 @@ function Page() {
       invitationList,
       scheduleDate,
       scheduleTime,
+      timestamp:selectedDateTime,
       orgId,
     };
 
@@ -136,22 +136,17 @@ function Page() {
   const handleDateTimeChange = (formattedDateTime: { date: string; time: string }) => {
     const { date, time } = formattedDateTime;
   
-    const timeZone = "Asia/Kolkata";
-  
     // Combine date and time into a single string
     const localDateTime = `${date} ${time}`;
+    console.log("localDateTime", localDateTime)
+    const format = "DD-MM-YYYY HH:mm";
+    const utcDate = moment(localDateTime, format).utcOffset("+05:30").utc().format("YYYY-MM-DDTHH:mm:ss.SSSZ");
   
-    // Parse the local datetime string in IST
-    const parsedDate = parse(localDateTime, "dd/MM/yyyy HH:mm", new Date());
-  
-    // Convert the parsed date to UTC
-    const utcDateTime = fromZonedTime(parsedDate, timeZone);
-  
-    console.log("Local Date-Time:", localDateTime, parsedDate);
-    console.log("UTC Date-Time:", utcDateTime.toString(), formatISO(utcDateTime));
+    
+    console.log("UTC Date-Time:", utcDate);
   
     // Do something with the UTC date-time
-    setSelectedDateTime(utcDateTime);
+    setSelectedDateTime(utcDate);
   };
   return (
     <>
