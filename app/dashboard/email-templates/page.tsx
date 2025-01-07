@@ -1,6 +1,6 @@
 "use client"
 
-import React, { Suspense, useState } from "react"
+import React, { useState } from "react"
 import dynamic from "next/dynamic"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -8,44 +8,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import axios from "axios"
+import "react-quill/dist/quill.snow.css"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Loader } from "lucide-react"
-import { useRouter } from "next/navigation"
+const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
+import 'react-quill/dist/quill.snow.css';
 
-// Dynamically import ReactQuill with no SSR
-const ReactQuill = dynamic(
-  async () => {
-    const { default: RQ } = await import("react-quill")
-    // Import Quill styles on client side only
-    if (typeof window !== "undefined") {
-      await import("react-quill/dist/quill.snow.css")
-    }
-    return function comp({ forwardedRef, ...props }) {
-      return <RQ ref={forwardedRef} {...props} />
-    }
-  },
-  {
-    ssr: false,
-    loading: () => <p>Loading editor...</p>
-  }
-)
-
-// Quill modules configuration - moved outside component
+// Quill toolbar options with custom font size dropdown
 const quillModules = {
   toolbar: [
-    [{ font: [] }, { size: ["small", "normal", "large", "huge"] }],
-    ["bold", "italic", "underline", "strike"],
-    [{ color: [] }, { background: [] }],
-    [{ script: "sub" }, { script: "super" }],
-    [{ list: "ordered" }, { list: "bullet" }],
-    [{ align: [] }],
-    ["link", "image"],
-    ["clean"],
+    ["bold", "italic", "underline", "strike"], // Text formatting
+    [{ color: [] }, { background: [] }], // Text color and highlight
+    [{ script: "sub" }, { script: "super" }], // Subscript / superscript
+    [{ list: "ordered" }, { list: "bullet" }], // Lists
+    [{ align: [] }], // Alignment
+    ["link", "image"], // Links and images
+    ["clean"], // Remove formatting
   ],
 }
 
-function EmailTemplate() {
+export default function Page() {
   const [formData, setFormData] = useState({
     name: "",
     subject: "",
@@ -56,7 +38,6 @@ function EmailTemplate() {
 
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
-  const router = useRouter()
 
   const variables = [
     { name: "Buyer Company", placeholder: "{{buyer_company}}" },
@@ -86,6 +67,7 @@ function EmailTemplate() {
       ...formData,
       body: value,
     })
+    console.log(formData.body)
   }
 
   const handleSubmit = async () => {
@@ -124,7 +106,7 @@ function EmailTemplate() {
   return (
     <div className="p-6">
       <div className="pb-4">
-        <h1 className="text-2xl font-bold">Create Email Templates</h1>
+        <h1 className=" text-2xl font-bold">Create Email Templates</h1>
       </div>
       <div className="grid grid-cols-1 gap-4">
         <div>
@@ -161,10 +143,7 @@ function EmailTemplate() {
           </p>
           <ul className="mt-2 flex items-start justify-start gap-3">
             {variables.map((variable) => (
-              <Badge 
-                className="bg-zinc-50 text-black hover:bg-zinc-100" 
-                key={variable.placeholder}
-              >
+              <Badge className="bg-zinc-50 text-black hover:bg-zinc-100" key={variable.placeholder}>
                 {variable.placeholder}
               </Badge>
             ))}
@@ -184,15 +163,13 @@ function EmailTemplate() {
 
         <div>
           <Label>Email Body</Label>
-          <div className="mt-2">
-            <ReactQuill
-              theme="snow"
-              value={formData.body}
-              onChange={handleBodyChange}
-              modules={quillModules}
-              placeholder="Write your email content here..."
-            />
-          </div>
+          <ReactQuill
+            theme="snow"
+            value={formData.body}
+            onChange={handleBodyChange}
+            placeholder="Write your email content here..."
+            modules={quillModules} // Apply custom modules here
+          />
         </div>
 
         <div className="flex justify-end">
@@ -202,19 +179,5 @@ function EmailTemplate() {
         </div>
       </div>
     </div>
-  )
-}
-
-const QuillLoading = () => (
-  <div className="flex items-center justify-center h-screen">
-    <Loader className="w-5 h-5 animate-spin" />
-  </div>
-)
-
-export default function Page() {
-  return (
-    <Suspense fallback={<QuillLoading />}>
-      <EmailTemplate />
-    </Suspense>
   )
 }
