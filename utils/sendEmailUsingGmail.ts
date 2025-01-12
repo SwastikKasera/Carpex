@@ -1,6 +1,16 @@
 import { google } from 'googleapis';
 
-async function sendEmailUsingGmailAPI(to: string, subject: string, html: string, refreshToken: string, accessToken: string) {
+interface EmailParams {
+  to: string;
+  subject: string;
+  html: string;
+  refreshToken: string;
+  accessToken: string;
+  cc?: string;
+  fromName?: string;
+}
+
+async function sendEmailUsingGmailAPI({ to, subject, html, refreshToken, accessToken, cc, fromName }: EmailParams) {
   try {
     const oauth2Client = new google.auth.OAuth2(
       process.env.GOOGLE_CLIENT_ID,
@@ -13,17 +23,33 @@ async function sendEmailUsingGmailAPI(to: string, subject: string, html: string,
       access_token: accessToken,
     });
 
+    // console.log("html", html)
     const gmail = google.gmail({ version: 'v1', auth: oauth2Client });
 
-    const email = [
-      `To: ${to}`,
-      `Subject: ${subject}`,
-      'Content-Type: text/html; charset=UTF-8',
-      '',
-      html,
-    ].join('\n');
-
-    const encodedEmail = Buffer.from(email).toString('base64url');
+    let email;
+    if(cc){
+      email = [
+        `To: ${to}`,
+        `From: ${fromName || "Carpex"} <me>`,
+        `Cc: ${cc}`,
+        `Subject: ${subject}`,
+        'Content-Type: text/html; charset=UTF-8',
+        '',
+        html,
+      ]
+    } else {
+      email = [
+        `To: ${to}`,
+        `From: ${fromName || "Carpex"} <me>`,
+        `Subject: ${subject}`,
+        'Content-Type: text/html; charset=UTF-8',
+        '',
+        html,
+      ]
+    }
+    
+    const emailJ = email.join('\r\n').trim();
+    const encodedEmail = Buffer.from(emailJ).toString('base64');
 
     const res = await gmail.users.messages.send({
       userId: 'me', // 'me' refers to the authenticated user

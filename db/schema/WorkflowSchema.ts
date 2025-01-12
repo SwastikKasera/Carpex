@@ -12,10 +12,10 @@ const WorkflowSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Buyer'
       },
-      agentId: {
+      agentId: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Agent'
-      },
+      }],
       agentEmail: [String]
     }],
     required: true,

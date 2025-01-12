@@ -1,5 +1,17 @@
+import connectDB from '@/db/connection';
+import { Gmail } from '@/db/schema/GmailSchema';
 import { google } from 'googleapis';
 import { NextResponse } from 'next/server';
+
+export async function GET(){
+  await connectDB()
+  // @ts-ignore
+  const gmail = await Gmail.findOne({orgId:"6748b23a924072f609f97197"})
+  return NextResponse.json({
+    gmail,
+    msg:"gmail fetched"
+  })
+}
 
 export async function POST() {
   try {

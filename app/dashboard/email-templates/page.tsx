@@ -22,7 +22,8 @@ const quillModules = {
     [{ script: "sub" }, { script: "super" }], // Subscript / superscript
     [{ list: "ordered" }, { list: "bullet" }], // Lists
     [{ align: [] }], // Alignment
-    ["link", "image"], // Links and images
+    ["link"], // Links and images
+    [{ size: ["small", "medium", "large", "huge"] }],
     ["clean"], // Remove formatting
   ],
 }
@@ -157,7 +158,7 @@ export default function Page() {
             name="subject"
             value={formData.subject}
             onChange={handleInputChange}
-            placeholder="Enter email subject"
+            placeholder="Enter subject"
           />
         </div>
 

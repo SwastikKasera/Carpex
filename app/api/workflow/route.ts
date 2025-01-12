@@ -4,6 +4,7 @@ import connectDB from "@/db/connection";
 import { z } from "zod";
 import { initializePulseCron } from "@/utils/pulsecron";
 import { add } from "date-fns";
+import moment from "moment";
 
 const workflowZod = z.object({
     orgId: z.string(),
@@ -11,7 +12,7 @@ const workflowZod = z.object({
     buyerData: z.array(z.object({
         buyerEmail: z.array(z.string()),
         buyerId: z.string(),
-        agentId: z.string(),
+        agentId: z.array(z.string()),
         agentEmail: z.array(z.string())
     })),
     designData: z.array(z.object({
@@ -32,7 +33,7 @@ const workflowZod = z.object({
     emailTemplateId: z.string(),
     followUp: z.array(z.object({
         type: z.enum(["mail_seen", "mail_not_seen","attach_opened","attach_not_opened", "invitation"]),
-        emailTemplateId: z.string(),
+        templateId: z.string(),
         timeStamp: z.string(),
     })),
     wantFollowUp: z.boolean(),
@@ -82,18 +83,49 @@ export async function POST(request: NextRequest) {
     if (!parsedBody.success) {
         return NextResponse.json({ msg: "Invalid request body", success: false, error: parsedBody.error }, { status: 400 });
     }
-    const saveData = new Workflow(parsedBody.data);
-    await saveData.save();
+    // const saveData = new Workflow(parsedBody.data);
+    // await saveData.save();
     // console.log("saveData", saveData)
-    const pulsecron = await initializePulseCron();
-    await pulsecron.schedule("now", "start-workflow", { workflowData: saveData });
-    const dateTime = new Date(`${parsedBody.data.scheduleDate}T${parsedBody.data.scheduleTime}`)
+    // const pulsecron = await initializePulseCron();
+    const dateTime = `${parsedBody.data.scheduleDate} ${parsedBody.data.scheduleTime}`
+    // await pulsecron.schedule("now", "start-workflow", { workflowData: saveData, timestamp: parsedBody.data.scheduleTime });
 
-    // Convert to Date object and add 5 minutes
-    const adjustedDateTime = add(dateTime, { minutes: 5 });
-    console.log("hhghghgh", adjustedDateTime)
+    console.log("localDateTime", dateTime)
+    const format = "DD-MM-YYYY HH:mm";
+    const utcDate = moment(dateTime, format).utcOffset("+05:30").utc().format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    console.log("route UTC date", utcDate);
+    
+    const addedTime = moment(dateTime, format).add(5, 'minutes').utcOffset("+05:30").utc().format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+    console.log("added time", addedTime) 
+    
+    
     if(parsedBody.data.wantFollowUp){
-        await pulsecron.schedule(adjustedDateTime, "follow-up", { followUpData: parsedBody.data.followUp, workflowId: saveData._id.toString(), orgId: parsedBody.data.orgId });
+        const variables: { [key: string]: any } = {};
+        parsedBody.data.followUp.forEach((item) => {
+            variables[item.type] = item;
+        });
+
+        // Access variables
+        const mailSeen = variables["mail_seen"];
+        const mailNotSeen = variables["mail_not_seen"];
+        const attachOpened = variables["attach_opened"];
+        const attachNotOpened = variables["attach_not_opened"];
+
+        console.log(mailSeen, mailNotSeen, attachOpened, attachNotOpened);
+        
+        // if(mailNotSeen){
+        //    await pulsecron.schedule(mailNotSeen.timeStamp, "start-mail-not-seen-followup", {workflowId:saveData._id.toString(), orgId:parsedBody.data.orgId, followUpData:mailNotSeen})
+        // }
+        // if(mailSeen){
+        //    await pulsecron.schedule(mailSeen.timeStamp, "start-mail-seen-followup", {workflowId:saveData._id.toString(), orgId:parsedBody.data.orgId, followUpData:mailSeen})
+        // }
+        // if(attachOpened){
+        //    await pulsecron.schedule(attachOpened.timeStamp, "start-pdf-not-seen-followup", {workflowId:saveData._id.toString(), orgId:parsedBody.data.orgId, followUpData:attachOpened})
+        // }
+        // if(attachNotOpened){
+        //    await pulsecron.schedule(attachNotOpened.timeStamp, "start-pdf-seen-followup", {workflowId:saveData._id.toString(), orgId:parsedBody.data.orgId, followUpData:attachNotOpened})
+        // }
+        // await pulsecron.schedule(addedTime, "follow-up", { followUpData: parsedBody.data.followUp, workflowId: saveData._id.toString(), orgId: parsedBody.data.orgId });
     }
     
     return NextResponse.json({ msg: "Workflow created successfully", success: true }, { status: 200 });

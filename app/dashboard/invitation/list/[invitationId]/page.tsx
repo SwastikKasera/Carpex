@@ -53,8 +53,8 @@ export default function Page({ params }: { params: { invitationId: string } }) {
             <TableRow>
               <TableHead>Email</TableHead>
               <TableHead>Subject</TableHead>
-              <TableHead>Invitation Status</TableHead>
               <TableHead>Invitation Seen</TableHead>
+              <TableHead>Invitation Status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

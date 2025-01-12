@@ -1,59 +1,48 @@
 import PulseCron from "@pulsecron/pulse";
 import connectDB from "@/db/connection";
 import { EmailTemplate } from "@/db/schema/EmailTemplate";
-import { Resend } from "resend";
 import emailVariableReplace from "./emailVariableReplace";
 import { Email } from "@/db/schema/EmailSchema";
 import axios from "axios";
-import { google } from "googleapis";
-import { Gmail } from "@/db/schema/GmailSchema";
-import { decryptGmailToken } from "./EncryptDecrypt";
 import sendEmailUsingGmail from "./sendEmailUsingGmail";
 import { InvitationEmail } from "@/db/schema/InvitationEmail";
 import { format } from "date-fns";
+import moment from "moment";
+import { GetGoogleAccessToken } from "./getGoogleAccessToken";
 
 const pulsecron = new PulseCron({
   db: { address: process.env.MONGODB_URI as string, collection: "jobs" }
 });
 
-const resend = new Resend(process.env.RESEND_API_KEY as string);
-
 pulsecron.define("start-workflow", async (job: any) => {
-  const { workflowData } = job.attrs.data;
-  // console.log("workflowData", workflowData)
-  const { orgId, buyerData, scheduleDate, scheduleTime, emailTemplateId, designData, pdfTemplateId, designUnit, sendDirectToAgent, addAgentInCc } = workflowData;
-  const dateTime = new Date(`${scheduleDate}T${scheduleTime}`)
+  const { workflowData, timestamp } = job.attrs.data;
+  console.log("workflow started")
+  const { orgId, buyerData, emailTemplateId, designData, pdfTemplateId, designUnit, sendDirectToAgent, addAgentInCc } = workflowData;
+
+  // console.log("DateTime WF", timestamp)
+  const format = "DD-MM-YYYY HH:mm";
+  const utcDate = moment(timestamp, format).utcOffset("+05:30").utc().format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+  console.log("cron dateitme", utcDate);
+
   await connectDB();
   // console.log("designData in cron");
   // console.dir(designData,{ depth: null, colors: true });
   // @ts-ignore
   const template = await EmailTemplate.findOne({_id:emailTemplateId, orgId})
+  console.log("template", template)
   try {
     const pdfRes = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/pdf`, {designData, pdfTemplateId, orgId})
-    const pdfLink = pdfRes.data.link
-    console.log("pdfLink", pdfLink)
+
+    // console.log("pdfLink", pdfRes.data)
   } catch (error) {
     // @ts-ignore
     console.log("Error generating pdf", error.message)
   }
-  // @ts-ignore
-  const userGmailData = await Gmail.findOne({orgId});
-  console.log("userGmailData", userGmailData)
-  const decryptRefreshToken = decryptGmailToken(userGmailData.refreshToken);
-  const oauth2Client = new google.auth.OAuth2(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
-    process.env.GOOGLE_REDIRECT_URL
-  );
-  oauth2Client.setCredentials({
-      refresh_token: decryptRefreshToken,
-  });
-  const { credentials } = await oauth2Client.refreshAccessToken()
   // console.log("credentials", JSON.stringify(credentials))
   if(sendDirectToAgent === true){
     buyerData.map((b: any)=> {
       b.agentEmail.map(async (am: any)=> {
-        pulsecron.schedule(dateTime, "send-gmail", {
+        pulsecron.schedule(utcDate, "send-gmail", {
           to: am,
           orgId,
           workflowId: workflowData._id,
@@ -61,8 +50,8 @@ pulsecron.define("start-workflow", async (job: any) => {
           templateBody: template.body,
           templateSubject: template.subject,
           agentId: b.agentId,
-          accessToken: credentials.access_token,
-          refreshToken: decryptRefreshToken
+          // accessToken: credentials.access_token,
+          // refreshToken: decryptRefreshToken
         })
       })
     })
@@ -72,24 +61,7 @@ pulsecron.define("start-workflow", async (job: any) => {
       buyerData.map((b: any)=>{
         b.buyerEmail.map(async (bm: any)=>{
           
-          pulsecron.schedule(dateTime, "send-gmail", {
-            to: bm,
-            cc: b.agentEmail,
-            orgId,
-            workflowId: workflowData._id,
-            emailTemplateId,
-            templateBody: template.body,
-            templateSubject: template.subject,
-            buyerId: b.buyerId,
-            accessToken: credentials.access_token,
-            refreshToken: decryptRefreshToken
-          })
-        })
-      })
-    } else {
-      buyerData.map((b: any)=>{
-        b.buyerEmail.map(async (bm: any)=>{
-          pulsecron.schedule(dateTime, "send-gmail", {
+          pulsecron.schedule(utcDate, "send-gmail", {
             to: bm,
             orgId,
             workflowId: workflowData._id,
@@ -97,21 +69,17 @@ pulsecron.define("start-workflow", async (job: any) => {
             templateBody: template.body,
             templateSubject: template.subject,
             buyerId: b.buyerId,
-            accessToken: credentials.access_token,
-            refreshToken: decryptRefreshToken
           })
         })
-        b.agentEmail.map(async (am: any)=>{
-          pulsecron.schedule(dateTime, "send-gmail", {
+        b.agentEmail.map(async (am:any)=>{
+          pulsecron.schedule(utcDate, "send-gmail", {
             to: am,
             orgId,
             workflowId: workflowData._id,
             emailTemplateId,
             templateBody: template.body,
             templateSubject: template.subject,
-            agentId: b.agentId,
-            accessToken: credentials.access_token,
-            refreshToken: decryptRefreshToken
+            buyerId: b.buyerId,
           })
         })
       })
@@ -122,8 +90,10 @@ pulsecron.define("start-workflow", async (job: any) => {
 });
 
 pulsecron.define("send-gmail", async (job: any, done: any) => {
-  const { to, cc, orgId, workflowId, emailTemplateId, templateBody, templateSubject, buyerId, agentId, refreshToken, accessToken  } = job.attrs.data;
+  const { to, cc, orgId, workflowId, emailTemplateId, templateBody, templateSubject, buyerId } = job.attrs.data;
   await connectDB();
+  console.log("to", to)
+  // return
   // agentId ke liye variable replace func bana lena baad me
   const email = new Email({
     to,
@@ -145,20 +115,26 @@ pulsecron.define("send-gmail", async (job: any, done: any) => {
     return
   }
 
-  const emailId = email._id;
-  
-  const { replacedSubject, replacedBody, orgEmailToSend } = await emailVariableReplace(templateBody, buyerId, orgId, templateSubject);
+  const emailId = email._id.toString();
+  console.log("emailId", emailId)
+  const { replacedSubject, replacedBody, orgEmailToSend, myCompanyName } = await emailVariableReplace({templateBody, buyerId, orgId, templateSubject});
   // @ts-ignore
-  const updateEmail = await Email.findByIdAndUpdate({_id:emailId},{
+  await Email.findByIdAndUpdate({_id:emailId},{
     from: orgEmailToSend,
     subject: replacedSubject,
     html: replacedBody,
     emailSent: true
   })
-
+  const googleCred = await GetGoogleAccessToken(orgId)
+  
   try {
-    await sendEmailUsingGmail(to, replacedSubject, replacedBody, refreshToken, accessToken)
-    // console.log("gmail send", to)
+    const addedTrackingInBody = `${replacedBody} <img src="${process.env.NEXT_PUBLIC_URL}/api/track/email-seen?emailId=${emailId}" alt="tracking_img" style="display: none;"/>`
+    try {
+      await sendEmailUsingGmail({to, subject:replacedSubject, html:addedTrackingInBody, refreshToken: googleCred?.refresh_token!, accessToken: googleCred?.access_token!, cc, fromName:myCompanyName})
+    } catch(error) {
+      console.log("error in sending gmial")
+    }
+    console.log("gmail send", to)
 
   } catch (error: any) {
     console.error(`Error sending email: ${error.message}`);
@@ -174,11 +150,11 @@ pulsecron.define("send-gmail", async (job: any, done: any) => {
 pulsecron.define("follow-up", async (job: any) => {
   const { followUpData, workflowId, orgId } = job.attrs.data;
   await connectDB();
-  console.log("======= followup-started ===========", workflowId, orgId)
+  console.log("======= followup-started ===========", moment(Date.now()).format("YYYY-MM-DDTHH:mm:ss.SSSZ"))
 
-    // @ts-ignore
-    const emailList = await Email.find({ workflowId, orgId });
-    console.log("========= email lists", emailList)
+  // @ts-ignore
+  const emailList = await Email.find({ workflowId, orgId });
+  console.log("========= email lists", emailList)
   // @ts-ignore
   const emailTemplateList = await EmailTemplate.find({ _id: { $in: followUpData.map((f: any) => f.emailTemplateId) }, orgId });
   // console.log("emailTemplateList",emailTemplateList)
@@ -197,28 +173,88 @@ pulsecron.define("follow-up", async (job: any) => {
   emailList.map(async (email: any) => {
     if(email.emailSeen === true){
       if(followUpData.type === "mail_seen"){
-        const {replacedBody, replacedSubject} = await emailVariableReplace(mail_seen_template.body, emailList.buyerId, orgId, mail_seen_template.subject);
+        const {replacedBody, replacedSubject} = await emailVariableReplace({templateBody:mail_seen_template.body, buyerId:emailList.buyerId, orgId, templateSubject:mail_seen_template.subject});
         pulsecron.schedule(new Date(followUpData.timeStamp), "send-followup-email", { email, replacedBody, replacedSubject, orgId, workflowId })
       }
     }
     else if(email.emailSeen === false){
       if(followUpData.type === "mail_not_seen"){
-        const {replacedBody, replacedSubject} = await emailVariableReplace(mail_not_seen_template.body, emailList.buyerId, orgId, mail_not_seen_template.subject);
+        const {replacedBody, replacedSubject} = await emailVariableReplace({templateBody:mail_not_seen_template.body, buyerId:emailList.buyerId, orgId, templateSubject:mail_not_seen_template.subject});
         pulsecron.schedule(new Date(followUpData.timeStamp), "send-followup-email", { email, replacedBody, replacedSubject, orgId, workflowId })
       }
     } else if(email.pdfSeen === true){
       if(followUpData.type === "attach_opened"){
-        const {replacedBody, replacedSubject} = await emailVariableReplace(pdf_seen_template.body, emailList.buyerId, orgId, pdf_seen_template.subject);
+        const {replacedBody, replacedSubject} = await emailVariableReplace({templateBody:pdf_seen_template.body, buyerId:emailList.buyerId, orgId, templateSubject:pdf_seen_template.subject});
         pulsecron.schedule(new Date(followUpData.timeStamp), "send-followup-email", { email, replacedBody, replacedSubject, orgId, workflowId })
       }
     } else if(email.pdfSeen === false){
       if(followUpData.type === "attach_not_opened"){
-        const {replacedBody, replacedSubject} = await emailVariableReplace(pdf_not_seen_template.body, emailList.buyerId, orgId, pdf_not_seen_template.subject);
+        const {replacedBody, replacedSubject} = await emailVariableReplace({templateBody:pdf_not_seen_template.body, buyerId:emailList.buyerId, orgId, templateSubject:pdf_not_seen_template.subject});
         pulsecron.schedule(new Date(followUpData.timeStamp), "send-followup-email", { email, replacedBody, replacedSubject, orgId, workflowId })
       }
     }
   });
 });
+
+pulsecron.define("start-mail-not-seen-followup", async (job:any)=>{
+  console.log("======= followup-started ===========", moment(Date.now()).format("YYYY-MM-DDTHH:mm:ss.SSSZ"))
+
+  const {workflowId, orgId, followUpData} = job.attrs.data
+  console.log("==== mail not seen ====", workflowId, orgId, followUpData)
+  await connectDB()
+  // @ts-ignore
+  const emailList = await Email.find({orgId, workflowId, emailSeen:false, emailSent:true })
+  // @ts-ignore
+  const emailTemplate = await EmailTemplate.findOne({orgId, _id:followUpData.templateId})
+  emailList.map( async (email:any)=>{
+    const {replacedBody, replacedSubject} = await emailVariableReplace({templateBody:emailTemplate.body, buyerId:email.buyerId.toString(), orgId, templateSubject:emailTemplate.subject});
+    pulsecron.schedule(followUpData.timeStamp, "send-followup-email", { email, replacedBody, replacedSubject, orgId, workflowId })
+  })
+})
+
+pulsecron.define("start-mail-seen-followup", async (job:any)=>{
+  const {workflowId, orgId, followUpData} = job.attrs.data
+  console.log("==== mail seen ====", workflowId, orgId, followUpData)
+  await connectDB()
+  // @ts-ignore
+  const emailList = await Email.find({orgId, workflowId,emailSeen:true, emailSent:true })
+  // @ts-ignore
+  const emailTemplate = await EmailTemplate.findOne({orgId, _id:followUpData.templateId})
+  emailList.map( async (email:any)=>{
+    const {replacedBody, replacedSubject} = await emailVariableReplace({templateBody:emailTemplate.body, buyerId:email.buyerId.toString(), orgId, templateSubject:emailTemplate.subject});
+    pulsecron.schedule(followUpData.timeStamp, "send-followup-email", { email, replacedBody, replacedSubject, orgId, workflowId })
+  })
+})
+
+pulsecron.define("start-pdf-not-seen-followup", async (job:any)=>{
+  const {workflowId, orgId, followUpData} = job.attrs.data
+  console.log("==== pdf not seen ====", workflowId, orgId, followUpData)
+
+  await connectDB()
+  // @ts-ignore
+  const emailList = await Email.find({orgId, workflowId,emailSeen:true, emailSent:true, pdfSeen:false })
+  // @ts-ignore
+  const emailTemplate = await EmailTemplate.findOne({orgId, _id:followUpData.templateId})
+  emailList.map( async (email:any)=>{
+    const {replacedBody, replacedSubject} = await emailVariableReplace({templateBody:emailTemplate.body, buyerId:email.buyerId.toString(), orgId, templateSubject:emailTemplate.subject});
+    pulsecron.schedule(followUpData.timeStamp, "send-followup-email", { email, replacedBody, replacedSubject, orgId, workflowId })
+  })
+})
+
+pulsecron.define("start-pdf-seen-followup", async (job:any)=>{
+  const {workflowId, orgId, followUpData} = job.attrs.data
+  console.log("==== pdf seen ====", workflowId, orgId, followUpData)
+
+  await connectDB()
+  // @ts-ignore
+  const emailList = await Email.find({orgId, workflowId,emailSeen:true, emailSent:true, pdfSeen:true })
+  // @ts-ignore
+  const emailTemplate = await EmailTemplate.findOne({orgId, _id:followUpData.templateId})
+  emailList.map( async (email:any)=>{
+    const {replacedBody, replacedSubject} = await emailVariableReplace({templateBody:emailTemplate.body, buyerId:email.buyerId.toString(), orgId, templateSubject:emailTemplate.subject});
+    pulsecron.schedule(followUpData.timeStamp, "send-followup-email", { email, replacedBody, replacedSubject, orgId, workflowId })
+  })
+})
 
 pulsecron.define("send-followup-email", async (job: any) => {
   const { email, replacedBody, replacedSubject, orgId, workflowId } = job.attrs.data;
@@ -239,19 +275,7 @@ pulsecron.define("send-followup-email", async (job: any) => {
   await Email.findByIdAndUpdate({_id: email._id.toString()}, {
     followUpEmailId: followUpEmail._id
   })
-  //@ts-ignore
-  const userGmailData = await Gmail.findOne({orgId});
-  console.log("userGmailData", userGmailData)
-  const decryptRefreshToken = decryptGmailToken(userGmailData.refreshToken);
-  const oauth2Client = new google.auth.OAuth2(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
-    process.env.GOOGLE_REDIRECT_URL
-  );
-  oauth2Client.setCredentials({
-    refresh_token: decryptRefreshToken,
-  });
-  const { credentials } = await oauth2Client.refreshAccessToken()
+  const credentials = await GetGoogleAccessToken(orgId)
   //@ts-ignore
   await sendEmailUsingGmail(email.to, replacedSubject, replacedBody, credentials.refresh_token || decryptRefreshToken, credentials.access_token)
   console.log("follow up email sent", email.to)
@@ -259,7 +283,7 @@ pulsecron.define("send-followup-email", async (job: any) => {
 
 pulsecron.define("send-invitation-gmail", async (job) => {
   const { to, orgId, refreshToken, accessToken, invitationId, buyerId, templateBody, templateSubject, emailTemplateId } = job.attrs.data
-  const { replacedBody, replacedSubject } = await emailVariableReplace(templateBody, buyerId, orgId, templateSubject);
+  const { replacedBody, replacedSubject } = await emailVariableReplace({templateBody, buyerId, orgId, templateSubject});
   const invitationEmail = new InvitationEmail({
     to,
     emailTemplateId,
@@ -269,9 +293,9 @@ pulsecron.define("send-invitation-gmail", async (job) => {
     invitationId
   })
   await invitationEmail.save()
-  const addedTrackingInBody = `${replacedBody} <img src="${process.env.NEXT_PUBLIC_URL}/api/track/invitation?invitationId=${invitationEmail._id.toString()}" alt="tracking_img" />`
+  const addedTrackingInBody = `${replacedBody} <img src="${process.env.NEXT_PUBLIC_URL}/api/track/invitation?invitationId=${invitationEmail._id.toString()}" alt="tracking_img" style="display: none;"/>`
   try {
-    await sendEmailUsingGmail(to, replacedSubject, addedTrackingInBody, refreshToken, accessToken)
+    await sendEmailUsingGmail({to, subject:replacedSubject, html:addedTrackingInBody, refreshToken, accessToken})
     console.log("gmail send", to)
   } catch (error: any) {
     console.error(`Error sending email: ${error.message}`);
@@ -284,19 +308,6 @@ pulsecron.define("start-invitation", async (job) => {
   const invitationId = job.attrs.data.invitationId
   console.log("invitationId", invitationId)
 
-    // @ts-ignore
-    const userGmailData = await Gmail.findOne({orgId});
-    // console.log("userGmailData", userGmailData)
-    const decryptRefreshToken = decryptGmailToken(userGmailData.refreshToken);
-    const oauth2Client = new google.auth.OAuth2(
-      process.env.GOOGLE_CLIENT_ID,
-      process.env.GOOGLE_CLIENT_SECRET,
-      process.env.GOOGLE_REDIRECT_URL
-    );
-    oauth2Client.setCredentials({
-        refresh_token: decryptRefreshToken,
-    });
-    const { credentials } = await oauth2Client.refreshAccessToken()
   // console.log("credentials", JSON.stringify(credentials))
   // @ts-ignore
   const getEmailTemplate = await EmailTemplate.findOne({_id: invitationEmailTemplateId, orgId})
@@ -311,9 +322,7 @@ pulsecron.define("start-invitation", async (job) => {
         emailTemplateId: invitationEmailTemplateId,
         templateBody: getEmailTemplate.body,
         templateSubject: getEmailTemplate.subject,
-        buyerId: invi.buyerId,
-        accessToken: credentials.access_token,
-        refreshToken: decryptRefreshToken
+        buyerId: invi.buyerId
       })
     })
   })
