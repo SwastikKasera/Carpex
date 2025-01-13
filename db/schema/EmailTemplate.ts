@@ -24,6 +24,11 @@ const EmailTemplateSchema = new mongoose.Schema(
       ref: 'Organization',
       required: true,
     },
+    isDeleted: {
+      type: Boolean,
+      required:true,
+      default:false
+    }
   },
   {
     timestamps: true,

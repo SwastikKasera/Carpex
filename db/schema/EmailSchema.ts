@@ -52,6 +52,11 @@ const EmailSchema = new mongoose.Schema({
     followUpEmailId:{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Email'
+    },
+    isDeleted: {
+        type: Boolean,
+        required:true,
+        default:false
     }
 }, {
     timestamps: true

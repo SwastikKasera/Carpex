@@ -67,6 +67,11 @@ const WorkflowSchema = new mongoose.Schema({
     ref: 'Organization',
     required: true,
   },
+  isDeleted: {
+    type: Boolean,
+    required:true,
+    default:false
+}
 }, { timestamps: true });
 
 export const Workflow = mongoose.models.Workflow || mongoose.model('Workflow', WorkflowSchema);

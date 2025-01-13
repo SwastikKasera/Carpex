@@ -56,7 +56,6 @@ export async function GET(req: NextRequest) {
             { path: "designData.designId" },
             { path: "buyerData.buyerId" },
             { path: "buyerData.agentId" },
-            // { path: "orgId" }
         ]);
 
         if(!workflow){

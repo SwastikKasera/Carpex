@@ -2,21 +2,35 @@
 
 import { useToast } from "@/hooks/use-toast"
 import axios from "axios"
-import { Loader } from "lucide-react"
+import { CopyPlus, Ellipsis, Folder, Forward, Loader, Trash2 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { format } from "date-fns"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 export default function Page() {
   const [pageLoading, setPageLoading] = useState(true)
   const [workflowData, setWorkflowData] = useState([])
   const { toast } = useToast()
-    const router = useRouter()
+  const router = useRouter()
 
-  const handleRedirect = (id:string)=>{
+  const handleRedirect = (id: string) => {
     router.push(`/dashboard/workflow/list/${id}`)
   }
 
@@ -50,6 +64,10 @@ export default function Page() {
     getWorkflow()
   }, [])
 
+  const handleDuplicateWorkflow = (workflowId:string)=>{
+    router.push(`/dashboard/workflow/duplicate/${workflowId}`)
+  }
+
   if (pageLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -71,8 +89,26 @@ export default function Page() {
                 <span>Created At: {format(w.createdAt, "d MMMM yyyy")}</span>
               </CardDescription>
             </CardHeader>
-            <CardContent>
-                <Button onClick={()=> handleRedirect(w._id)} variant={"secondary"}>View Workflow</Button>
+            <CardContent className="flex justify-between items-center">
+              <Button onClick={() => handleRedirect(w._id)} variant={"secondary"}>
+                View Workflow
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant='outline'><Ellipsis/></Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-48 rounded-lg">
+                  <DropdownMenuItem onClick={() => handleDuplicateWorkflow(w._id)}>
+                    <CopyPlus className="text-muted-foreground" />
+                    <span>Duplicate</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem>
+                    <Trash2 className="text-muted-foreground" />
+                    <span>Delete Project</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </CardContent>
           </Card>
         ))}

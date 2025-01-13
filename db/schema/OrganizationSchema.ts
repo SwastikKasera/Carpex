@@ -6,6 +6,10 @@ const OrganizationSchema = new Schema({
         required: true,
         trim: true
     },
+    orgUserName:{
+        type: String,
+        required:true
+    },
     orgEmail: {
         type: String,
         required: true,

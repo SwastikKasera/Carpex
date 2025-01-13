@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   try {
     await connectDB()
     // @ts-ignore
-    const workflow = await Workflow.find({ orgId })
+    const workflow = await Workflow.find({ orgId }).select("name createdAt updatedAt orgId")
     if (!workflow) {
       return NextResponse.json(
         {
