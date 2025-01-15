@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
         console.log("connecting to db");
         
         const formData = await req.formData();
-        const orgId = formData.get("orgId");
+        const orgId = formData.get("orgId") as string;
         const carpetPic = formData.get("carpetPic") as File;
         const carpetZoomPic = formData.get("carpetZoomPic") as File;
         const quality = formData.get("quality");
@@ -45,10 +45,21 @@ export async function POST(req: NextRequest) {
         const woolenyarn = formData.get("woolenyarn");
         const cottonyarn = formData.get("cottonyarn");
         
+        if(!orgId){
+            return NextResponse.json({
+                msg:"Orgid not found"
+            }, {status:200})
+        }
+        console.log("carpetPic", carpetPic.size)
         const renamedCarpetPic = carpetPic.name.split('.').pop();
         const carpetPicfilePath = `${orgId}/${designNo}/carpet_main.${renamedCarpetPic}`;
         try {
-            await fileUpload(formData.get("carpetPic") as File, carpetPicfilePath);
+            const error = await fileUpload(carpetPic, carpetPicfilePath, orgId, carpetPic.size);
+            if(error){
+                return NextResponse.json({
+                    msg:error
+                },{status:300})
+            }
         } catch (error) {
             return NextResponse.json({
                 success: false,
@@ -60,7 +71,12 @@ export async function POST(req: NextRequest) {
         const renamedCarpetZoomPic = carpetZoomPic.name.split('.').pop();
         const carpetZoomPicfilePath = `${orgId}/${designNo}/carpet_zoomed.${renamedCarpetZoomPic}`;
         try {
-            await fileUpload(formData.get("carpetPic") as File, carpetZoomPicfilePath);
+            const error = await fileUpload(carpetZoomPic, carpetZoomPicfilePath, orgId, carpetZoomPic.size);
+            if(error){
+                return NextResponse.json({
+                    msg:error
+                },{status:300})
+            }
         } catch (error){
             return NextResponse.json({
                 success: false,

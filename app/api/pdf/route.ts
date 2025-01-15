@@ -115,15 +115,13 @@ export async function POST(req: NextRequest) {
       throw new Error("SelectedTemplate is not a valid React component");
     }
 
-    const pdfStreamString = await renderToBuffer(
+    const pdfBuffer = await renderToBuffer(
       React.createElement<TemplateProps>(SelectedTemplate, { templateData: parsedDesignData.data })
     );
-
     // Create a temporary file path in the 'output' folder
-    const fileName = `pdf-${Date.now()}.pdf`;
-    
-    
-    const uploadedFileData = await bufferFileUpload(pdfStreamString, fileName)
+    const fileName = `${orgId}/pdf${Date.now()}.pdf`;
+
+    const uploadedFileData = await bufferFileUpload(pdfBuffer, fileName, orgId, pdfBuffer.length)
     // console.log("uploadedFileData", uploadedFileData);
     
     // Return the link to the generated PDF

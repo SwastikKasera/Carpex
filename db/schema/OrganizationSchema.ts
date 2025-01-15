@@ -6,9 +6,10 @@ const OrganizationSchema = new Schema({
         required: true,
         trim: true
     },
-    orgUserName:{
+    orgCode:{
         type: String,
-        required:true
+        required:true,
+        unique:true
     },
     orgEmail: {
         type: String,
@@ -29,14 +30,41 @@ const OrganizationSchema = new Schema({
         type: String,
         required: true
     },
-    emailToSend:{
-        type: String,
-        required: true
-    },
     googleLinkedId:{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Gmail'
-    }
+    },
+    usedStorage:{
+        type: Number,
+        default:0,
+        required:true
+    },
+    totalTotal:{
+        type: Number,
+        default: 25000000000
+    },
+    planType:{
+        type: String,
+        required: true,
+        default:"essential",
+        enum: ["essential", "growth", "enterprise", "custom"]
+    },
+    accountType:{
+        type: String,
+        required: true,
+        default: "demo",
+        enum:["demo", "paid",],
+    },
+    planExpiresAt:{
+        type:Date,
+        required: true
+    },
+    teamList: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Team'
+    }]
+}, {
+    timestamps: true
 });
 
 export const Organization = mongoose.models.Organization || model('Organization', OrganizationSchema);
