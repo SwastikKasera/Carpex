@@ -35,11 +35,12 @@ export default function Page() {
   }
 
   useEffect(() => {
+    const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
     const getWorkflow = async () => {
       try {
         const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/workflow/all`, {
           params: {
-            orgId: "6748b23a924072f609f97197",
+            orgId,
           },
         })
         if (resp.status === 200) {

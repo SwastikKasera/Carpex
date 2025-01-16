@@ -34,26 +34,34 @@ export async function GET(req: NextRequest) {
     //   @ts-ignore
     }> = await Email.find(filter);
 
-    if (!emails) {
+    if (!emails || emails.length === 0) {
       return NextResponse.json({
-        msg: "Emails not found in analytics",
-      });
+        totalEmails: 0,
+        totalSeen: 0,
+        totalPdfSeen: 0,
+        openRate: '0%',
+        pdfViewRate: '0%'
+      }, { status: 200 });
     }
 
     // Total emails sent
     const totalEmails = emails.length;
-
+    console.log("totalEmail",totalEmails, typeof totalEmails)
     // Total emails seen (opened)
     const totalSeen = emails.filter((email) => email.emailSeen).length;
-
+    console.log("totalSeen",totalSeen, typeof totalSeen)
+  
     // Total PDFs seen
     const totalPdfSeen = emails.filter((email) => email.pdfSeen).length;
+    console.log("totalPdfSeen",totalPdfSeen, typeof totalPdfSeen)
 
     // Open rate calculation
     const openRate = ((totalSeen / totalEmails) * 100).toFixed(2);
-
+    console.log("openRate",openRate, typeof openRate)
+    
     // PDF view rate calculation
     const pdfViewRate = ((totalPdfSeen / totalEmails) * 100).toFixed(2);
+    console.log("pdfViewRate",pdfViewRate, typeof pdfViewRate)
 
     // Response
     return NextResponse.json(
@@ -61,8 +69,8 @@ export async function GET(req: NextRequest) {
         totalEmails,
         totalSeen,
         totalPdfSeen,
-        openRate: `${openRate}%`,
-        pdfViewRate: `${pdfViewRate}%`,
+        openRate: `${isNaN(Number(openRate)) ? openRate : 0}%`,
+        pdfViewRate: `${isNaN(Number(pdfViewRate)) ? pdfViewRate : 0}%`,
       },
       { status: 200 }
     );

@@ -12,8 +12,9 @@ import { useState } from "react"
 
 export default function Page() {
   const { toast } = useToast()
+  const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
   const [formData, setFormData] = useState({
-    orgId: "6748b23a924072f609f97197",
+    orgId,
     designNo: "",
     quality: "",
     groundcolor: "",

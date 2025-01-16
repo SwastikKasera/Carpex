@@ -12,8 +12,9 @@ function Page() {
     const orgId = localStorage.getItem("orgId")
     const sendToken = async () => {
       try{
+        const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
         setIsLoading(true)
-        const connectGmail = await axios.post("/api/gmail/exchange", { code, orgId:"6748b23a924072f609f97197" })
+        const connectGmail = await axios.post("/api/gmail/exchange", { code, orgId })
         console.log(connectGmail.data)
       }catch(error){
         console.log(error)

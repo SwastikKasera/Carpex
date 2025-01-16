@@ -100,12 +100,12 @@ export default function Page({ params }: { params: { workflowId: string } }) {
       tempName: "",
     },
   ])
-
+  const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
   // Fetch workflow data
   const fetchWorkflow = async () => {
     const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/workflow`, {
       params: {
-        orgId: "6748b23a924072f609f97197",
+        orgId,
         workflowId: params.workflowId
       }
     })
@@ -113,28 +113,28 @@ export default function Page({ params }: { params: { workflowId: string } }) {
   }
   const fetchAgents = async () => {
     const response = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/agent/all`, {
-      params: { orgId: "6748b23a924072f609f97197" },
+      params: { orgId },
     })
     return response.data.agents
   }
 
   const fetchBuyers = async () => {
     const response = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/buyer/populate`, {
-      params: { orgId: "6748b23a924072f609f97197" },
+      params: { orgId },
     })
     return response.data.buyers
   }
 
   const fetchEmailTemplates = async () => {
     const response = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/email-template/all`, {
-      params: { orgId: "6748b23a924072f609f97197" },
+      params: { orgId },
     })
     return response.data.emailTemplates
   }
 
   const fetchDesigns = async ({ pageParam }: { pageParam: number }) => {
     const response = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/design/all`, {
-      params: { orgId: "6748b23a924072f609f97197", page: pageParam, limit: 6, search: searchTerm },
+      params: { orgId, page: pageParam, limit: 6, search: searchTerm },
     })
     return {
       designs: response.data.designs,
@@ -419,9 +419,9 @@ async function submitWorkflow({
 }) {
   try {
     // Parse the UTC datetime string to get date and time
-
+    const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
     const payload = {
-      orgId: "6748b23a924072f609f97197", // Your organization ID
+      orgId, // Your organization ID
       name: workflowName,
       buyerData: formatBuyerData(buyerData, agentData),
       designData: formatDesignData(designPrices),

@@ -45,11 +45,12 @@ export default function Page() {
       prevSelected.includes(type) ? prevSelected.filter((item) => item !== type) : [...prevSelected, type]
     )
   }
+  const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
   const searchEmailTemplates = async () => {
     try {
       const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/email-template/all`, {
         params: {
-          orgId: "6748b23a924072f609f97197",
+          orgId,
           type: selectedTypes.join(","),
         },
       })
@@ -64,12 +65,13 @@ export default function Page() {
   }
 
   useEffect(() => {
+    const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
     const getEmailTemplates = async () => {
       try {
         setPageLoading(true)
         const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/email-template/all`, {
           params: {
-            orgId: "6748b23a924072f609f97197",
+            orgId,
           },
         })
         setEmailTemplate(resp.data.emailTemplates)

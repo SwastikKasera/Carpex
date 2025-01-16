@@ -36,10 +36,10 @@ export default function Page() {
   const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState("")
   const token = Cookies.get("token")
-
+  const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
   const { data: buyers, isLoading, isError, refetch } = useQuery({
     queryKey: ['buyers', searchTerm],
-    queryFn:() => fetchBuyers("6748b23a924072f609f97197", searchTerm),
+    queryFn:() => fetchBuyers(orgId, searchTerm),
     refetchInterval: 10*60*1000,
     staleTime:10*60*1000
   })

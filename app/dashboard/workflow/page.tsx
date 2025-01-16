@@ -103,51 +103,33 @@ export default function Page() {
     },
   ])
 
-  const [workflowData, setWorkflowData] = useState({
-    orgId: "6748b23a924072f609f97197",
-    name: "",
-    buyerData: [],
-    designData: [],
-    pdfTemplateId: "",
-    addAgentInCc: false,
-    sendDirectToAgent: false,
-    directAgentEmailData: {
-      subject: "",
-      body: "",
-    },
-    scheduleDate: "",
-    scheduleTime: "",
-    emailTemplateId: "",
-    followUp: [],
-    wantFollowUp: false,
-  })
 
-  
+  const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
   // const [page, setPage] = useState(1);
   const fetchAgents = async () => {
     const response = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/agent/all`, {
-      params: { orgId: workflowData.orgId },
+      params: { orgId },
     })
     return response.data.agents
   }
 
   const fetchBuyers = async () => {
     const response = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/buyer/populate`, {
-      params: { orgId: workflowData.orgId },
+      params: { orgId },
     })
     return response.data.buyers
   }
 
   const fetchEmailTemplates = async () => {
     const response = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/email-template/all`, {
-      params: { orgId: workflowData.orgId },
+      params: { orgId },
     })
     return response.data.emailTemplates
   }
 
   const fetchDesigns = async ({ pageParam }: { pageParam: number }) => {
     const response = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/design/all`, {
-      params: { orgId: workflowData.orgId, page: pageParam, limit: 6, search: searchTerm },
+      params: { orgId, page: pageParam, limit: 6, search: searchTerm },
     })
     return {
       designs: response.data.designs,
@@ -375,7 +357,7 @@ async function submitWorkflow({
     // Parse the UTC datetime string to get date and time
 
     const payload = {
-      orgId: "6748b23a924072f609f97197", // Your organization ID
+      orgId, // Your organization ID
       name: workflowName,
       buyerData: formatBuyerData(buyerData, agentData),
       designData: formatDesignData(designPrices),

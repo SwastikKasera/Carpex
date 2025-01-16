@@ -22,16 +22,18 @@ function Page() {
     tempName: "",
     templateId: "",
   });
+  const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
   const [emailTemplates, setEmailTemplates] = useState([]);
   const [selectedDateTime, setSelectedDateTime] = useState("");
   const [buyers, setBuyers] = useState([]);
   const [selectedEmails, setSelectedEmails] = useState({});
 
   useEffect(() => {
+    const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
     const fetchData = async () => {
       const emailTemplates = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/email-template/all`, {
         params: {
-          orgId: "6748b23a924072f609f97197",
+          orgId,
           type: "invitation",
         },
       });
@@ -39,7 +41,7 @@ function Page() {
 
       const buyers = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/buyer/all`, {
         params: {
-          orgId: "6748b23a924072f609f97197",
+          orgId,
         },
       });
       setBuyers(buyers.data.buyers);
@@ -70,7 +72,7 @@ function Page() {
   const handleSubmit = async () => {
     const invitationName = document.querySelector<HTMLInputElement>('input[name="invitationName"]')?.value;
 
-    const orgId = "6748b23a924072f609f97197";
+    const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
     console.log("asdasdas", selectedDateTime)
     // @ts-ignore
     const date = new Date(selectedDateTime);

@@ -29,12 +29,13 @@ const quillModules = {
 }
 
 export default function Page() {
+  const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
   const [formData, setFormData] = useState({
     name: "",
     subject: "",
     body: "",
     type: "",
-    orgId: "6748b23a924072f609f97197",
+    orgId,
   })
 
   const { toast } = useToast()
@@ -72,6 +73,7 @@ export default function Page() {
   }
 
   const handleSubmit = async () => {
+    const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
     if (!formData.name || !formData.subject || !formData.body || !formData.type) {
       toast({
         title: "Validation Error",
@@ -92,7 +94,7 @@ export default function Page() {
         subject: "",
         body: "",
         type: "",
-        orgId: "6748b23a924072f609f97197",
+        orgId,
       })
     } catch (error) {
       toast({

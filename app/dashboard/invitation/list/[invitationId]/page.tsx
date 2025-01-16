@@ -14,10 +14,11 @@ export default function Page({ params }: { params: { invitationId: string } }) {
   useEffect(() => {
     const fetchList = async () => {
       setPageLoading(true)
+      const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
       try {
         const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/invitation/list`, {
           params: {
-            orgId: "6748b23a924072f609f97197",
+            orgId,
             invitationId: params.invitationId,
           },
         })

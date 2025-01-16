@@ -13,8 +13,9 @@ import { Badge } from "@/components/ui/badge";
 
 export default function Page() {
   const [agentDetails, setAgentDetails] = useState([]);
+  const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
   const [formData, setFormData] = useState({
-    orgId: "6748b23a924072f609f97197",
+    orgId,
     companyName: "",
     email: [],
     phone: "",

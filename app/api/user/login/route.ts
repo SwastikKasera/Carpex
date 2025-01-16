@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
             const token = jwt.sign(payload, JWT_SECRET, { expiresIn: "16h" });
 
             // Set the cookie in the response
-            const response = NextResponse.json({ msg: "Login successful (admin)" }, { status: 200 });
+            const response = NextResponse.json({ msg: "Login successful (admin)", orgId:getOrg._id }, { status: 200 });
             response.cookies.set("token", token, {
                 httpOnly: true,
                 secure: process.env.NODE_ENV === "production",

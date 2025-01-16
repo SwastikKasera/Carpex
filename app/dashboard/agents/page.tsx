@@ -12,8 +12,9 @@ import { useRouter } from "next/navigation"
 
 export default function Page() {
   const [buyerDetails, setBuyerDetails] = useState([])
+  
   const [formData, setFormData] = useState({
-    orgId: "6748b23a924072f609f97197",
+    orgId: "",
     name: "",
     email: "",
     phone: "",
@@ -36,12 +37,13 @@ export default function Page() {
     console.log(formData)
   }
   useEffect(() => {
+    const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
     const fetchBuyers = async () => {
       try {
         setPageLoading(true)
         const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/buyer/all`, {
           params: {
-            orgId: formData.orgId,
+            orgId,
           },
         })
         if (resp.status === 200) {

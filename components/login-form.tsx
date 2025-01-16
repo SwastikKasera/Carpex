@@ -38,8 +38,9 @@ export function LoginForm({
         toast({
           title:"Login Success",
         })
+        localStorage.setItem("orgId", resp.data.orgId)
+        router.push("/dashboard")
       }
-      router.push("/dashboard")
     } catch (error) {
       toast({
         title: "Error",
