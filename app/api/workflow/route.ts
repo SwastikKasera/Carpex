@@ -82,12 +82,12 @@ export async function POST(request: NextRequest) {
     if (!parsedBody.success) {
         return NextResponse.json({ msg: "Invalid request body", success: false, error: parsedBody.error }, { status: 400 });
     }
-    // const saveData = new Workflow(parsedBody.data);
-    // await saveData.save();
+    const saveData = new Workflow(parsedBody.data);
+    await saveData.save();
     // console.log("saveData", saveData)
-    // const pulsecron = await initializePulseCron();
+    const pulsecron = await initializePulseCron();
     const dateTime = `${parsedBody.data.scheduleDate} ${parsedBody.data.scheduleTime}`
-    // await pulsecron.schedule("now", "start-workflow", { workflowData: saveData, timestamp: parsedBody.data.scheduleTime });
+    await pulsecron.schedule("now", "start-workflow", { workflowData: saveData, timestamp: parsedBody.data.scheduleTime });
 
     console.log("localDateTime", dateTime)
     const format = "DD-MM-YYYY HH:mm";
@@ -112,19 +112,19 @@ export async function POST(request: NextRequest) {
 
         console.log(mailSeen, mailNotSeen, attachOpened, attachNotOpened);
         
-        // if(mailNotSeen){
-        //    await pulsecron.schedule(mailNotSeen.timeStamp, "start-mail-not-seen-followup", {workflowId:saveData._id.toString(), orgId:parsedBody.data.orgId, followUpData:mailNotSeen})
-        // }
-        // if(mailSeen){
-        //    await pulsecron.schedule(mailSeen.timeStamp, "start-mail-seen-followup", {workflowId:saveData._id.toString(), orgId:parsedBody.data.orgId, followUpData:mailSeen})
-        // }
-        // if(attachOpened){
-        //    await pulsecron.schedule(attachOpened.timeStamp, "start-pdf-not-seen-followup", {workflowId:saveData._id.toString(), orgId:parsedBody.data.orgId, followUpData:attachOpened})
-        // }
-        // if(attachNotOpened){
-        //    await pulsecron.schedule(attachNotOpened.timeStamp, "start-pdf-seen-followup", {workflowId:saveData._id.toString(), orgId:parsedBody.data.orgId, followUpData:attachNotOpened})
-        // }
-        // await pulsecron.schedule(addedTime, "follow-up", { followUpData: parsedBody.data.followUp, workflowId: saveData._id.toString(), orgId: parsedBody.data.orgId });
+        if(mailNotSeen){
+           await pulsecron.schedule(mailNotSeen.timeStamp, "start-mail-not-seen-followup", {workflowId:saveData._id.toString(), orgId:parsedBody.data.orgId, followUpData:mailNotSeen})
+        }
+        if(mailSeen){
+           await pulsecron.schedule(mailSeen.timeStamp, "start-mail-seen-followup", {workflowId:saveData._id.toString(), orgId:parsedBody.data.orgId, followUpData:mailSeen})
+        }
+        if(attachOpened){
+           await pulsecron.schedule(attachOpened.timeStamp, "start-pdf-not-seen-followup", {workflowId:saveData._id.toString(), orgId:parsedBody.data.orgId, followUpData:attachOpened})
+        }
+        if(attachNotOpened){
+           await pulsecron.schedule(attachNotOpened.timeStamp, "start-pdf-seen-followup", {workflowId:saveData._id.toString(), orgId:parsedBody.data.orgId, followUpData:attachNotOpened})
+        }
+        await pulsecron.schedule(addedTime, "follow-up", { followUpData: parsedBody.data.followUp, workflowId: saveData._id.toString(), orgId: parsedBody.data.orgId });
     }
     
     return NextResponse.json({ msg: "Workflow created successfully", success: true }, { status: 200 });

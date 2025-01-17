@@ -7,11 +7,12 @@ import moment from 'moment';
 export async function GET(req: NextRequest) {
     const orgId = req.nextUrl.searchParams.get("orgId");
     const designNo = req.nextUrl.searchParams.get("designNo");
-    const days = req.nextUrl.searchParams.get("days"); // Number of past days to filter
+    const startDate = req.nextUrl.searchParams.get("startdate");
+    const endDate = req.nextUrl.searchParams.get("enddate");
 
-    if (!orgId) {
+    if (!orgId || !startDate || !endDate) {
         return NextResponse.json({
-            msg: "orgId is required",
+            msg: "orgId, startDate, endDate is required",
         }, { status: 400 });
     }
 
@@ -19,12 +20,12 @@ export async function GET(req: NextRequest) {
         await connectDB();
 
         // Create date filter if days parameter is provided
-        const dateFilter = days ? {
+        const dateFilter = {
             scheduleDate: {
-                $gte: moment().subtract(Number(days), 'days').startOf('day').toDate(),
-                $lte: moment().endOf('day').toDate()
+                $gte: startDate,
+                $lte: endDate
             }
-        } : {};
+        }
 
         // Find designs with orgId and optionally designNo (applying regex to the database directly)
         const designQuery = { 
@@ -38,7 +39,6 @@ export async function GET(req: NextRequest) {
             return NextResponse.json({
                 msg: "No designs found matching the provided criteria",
                 searchTerm: designNo,
-                dateRange: days ? `Last ${days} days` : 'All time',
             }, { status: 200 });
         }
 
@@ -70,7 +70,6 @@ export async function GET(req: NextRequest) {
             return NextResponse.json({
                 msg: "No workflows found with the given designs and criteria",
                 searchTerm: designNo,
-                dateRange: days ? `Last ${days} days` : 'All time',
             }, { status: 200 });
         }
 
@@ -114,7 +113,6 @@ export async function GET(req: NextRequest) {
 
         return NextResponse.json({
             msg: "Designs and their associated buyers found",
-            dateRange: days ? `Last ${days} days` : 'All time',
             results: formattedResponse,
         }, { status: 200 });
 

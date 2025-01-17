@@ -105,6 +105,7 @@ export default function Page() {
 
 
   const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
+  // const orgId = "6748b23a924072f609f97197";
   // const [page, setPage] = useState(1);
   const fetchAgents = async () => {
     const response = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/agent/all`, {

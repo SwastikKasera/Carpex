@@ -39,7 +39,7 @@ const OrganizationSchema = new Schema({
         default:0,
         required:true
     },
-    totalTotal:{
+    totalStorage:{
         type: Number,
         default: 25000000000
     },

@@ -1,11 +1,8 @@
 import B2 from 'backblaze-b2';
 import UpdateStorage from './updateStorage';
 
-export default async function fileUpload(file: File, fileName: string, orgId:string, fizeSizeInByte:number | string) {
-    const {success, error} = await UpdateStorage(orgId, Number(fizeSizeInByte))
-    if(error){
-        return error
-    }
+export default async function fileUpload(file: File, fileName: string) {
+
     const b2 = new B2({
         applicationKeyId: process.env.B2_MASTER_KEYID!,
         applicationKey: process.env.B2_APPLICATION_KEY!
@@ -15,6 +12,7 @@ export default async function fileUpload(file: File, fileName: string, orgId:str
     const { data } = await b2.getUploadUrl({
         bucketId: process.env.B2_BUCKET_ID!
     });
+    console.log("data", data)
     const buffer = await file.arrayBuffer();
     const response = await b2.uploadFile({
         uploadUrl: data.uploadUrl,
@@ -22,6 +20,8 @@ export default async function fileUpload(file: File, fileName: string, orgId:str
         fileName: fileName,
         data: Buffer.from(buffer),
     });
+    console.log("File Uploaded success");
+    
     
     return response.data;
 }

@@ -69,27 +69,25 @@ export default function Page() {
   }, [])
 
   const handleSubmitForm = async () => {
-    const token = Cookies.get("token")
+    const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
     try {
       setLoading(true)
-      const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/agent`, formData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
+      const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/agent`, {...formData, orgId:orgId})
       if (resp.status === 200) {
         toast({
-          title: resp.data.message,
+          title: resp.data.msg,
         })
       } else {
         toast({
-          title: resp.data.message,
+          title: resp.data.msg,
         })
       }
     } catch (error) {
       toast({
         title: "Server error in creating agent",
       })
+    } finally {
+      setLoading(false)
     }
   }
   const handleBuyerChange = (list: any) => {
@@ -154,7 +152,7 @@ export default function Page() {
               }
             />
           </div>
-          <div className="flex justify-end items-end col-span-3">{loading ? <Button className="w-20" disabled={loading}><Loader/> Saving</Button> : <Button className="w-20" onClick={handleSubmitForm}>Save</Button>}</div>
+          <div className="flex justify-end items-end col-span-3">{loading ? <Button className="w-20" disabled={loading}><Loader className="animate animate-spin"/> Saving</Button> : <Button className="w-20" onClick={handleSubmitForm}>Save</Button>}</div>
         </div>
       </>
     )
