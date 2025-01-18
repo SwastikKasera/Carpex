@@ -112,7 +112,7 @@ const data = {
       icon: Mail,
       items: [
         {
-          title: "Show All Emails",
+          title: "View Sent Emails",
           url: "/dashboard/emails/view",
         }
       ],

@@ -49,9 +49,14 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       const invitationName: string | null = searchParams.get("invitationName");
       const invitationStatus: string | null = searchParams.get("invitationStatus");
       const orgId: string | null = searchParams.get("orgId");
-  
+      
+      if(!orgId){
+        return NextResponse.json({
+          msg:"org id not found"
+        }, {status:300})
+      }
       // Build filters for the aggregation pipeline
-      const matchStage: Record<string, any> = {};
+      const matchStage: Record<string, any> = {isDeleted:false};
       if (invitationName) {
         matchStage.invitationName = { $regex: invitationName, $options: "i" };
       }

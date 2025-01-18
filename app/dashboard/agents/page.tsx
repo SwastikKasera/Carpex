@@ -88,6 +88,16 @@ export default function Page() {
       })
     } finally {
       setLoading(false)
+      setFormData({
+        orgId: "",
+        name: "",
+        email: "",
+        phone: "",
+        state: "",
+        district: "",
+        address: "",
+        buyerIds: [],
+      })
     }
   }
   const handleBuyerChange = (list: any) => {

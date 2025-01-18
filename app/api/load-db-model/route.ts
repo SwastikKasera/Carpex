@@ -8,6 +8,7 @@ import { Gmail } from "@/db/schema/GmailSchema";
 import { InvitationEmail } from "@/db/schema/InvitationEmail";
 import { Invitation } from "@/db/schema/InvitationSchema";
 import { Organization } from "@/db/schema/OrganizationSchema";
+import { Team } from "@/db/schema/TeamSchema";
 import { Workflow } from "@/db/schema/WorkflowSchema";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -25,6 +26,7 @@ export async function GET(req: NextRequest) {
         const invitationEmails = await InvitationEmail.find({ orgId }).limit(5);
         const gmails = await Gmail.find({ orgId }).limit(5);
         const workflows = await Workflow.find({ orgId }).limit(5);
+        const teams = await Team.find({ orgId }).limit(5);
 
         return NextResponse.json({
             msg: "All models loaded successfully"

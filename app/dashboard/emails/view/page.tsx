@@ -88,7 +88,7 @@ export default function Page() {
   return (
     <>
       <div className="p-5 pb-0">
-        <h1 className="text-2xl font-bold">Your Emails</h1>
+        <h1 className="text-2xl font-bold">All Sent Emails</h1>
       </div>
       <div className="grid grid-cols-8 gap-2 border-b-2 p-5">
         <ScrollArea className="col-span-3 h-[calc(100vh-180px)] pr-4">

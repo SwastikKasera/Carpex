@@ -485,7 +485,7 @@ const MultipleSelector = React.forwardRef<MultipleSelectorRef, MultipleSelectorP
                     }}
                     onClick={() => handleUnselect(option)}
                   >
-                    <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                    <X className="h-3 w-3 text-red-600 hover:text-red-700" strokeWidth={3}/>
                   </button>
                 </Badge>
               );

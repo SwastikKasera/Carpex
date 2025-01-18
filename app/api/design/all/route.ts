@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
   await connectDB();
 
   try {
-    const searchFilter: any = { orgId };
+    const searchFilter: any = { orgId, isDeleted:false };
     if (search) {
       searchFilter.designNo = { $regex: search, $options: "i" }; // Case-insensitive regex search
     }
@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
         {
           msg: "No designs found",
         },
-        { status: 404 }
+        { status: 200 }
       );
     }
 

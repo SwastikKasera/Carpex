@@ -9,6 +9,18 @@ import { ChevronLeft, Eye, Loader, Pencil, Search, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useQuery } from "@tanstack/react-query"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 interface Agent {
   _id: string
@@ -40,7 +52,7 @@ const fetchAgents = async (searchTerm: string) => {
 export default function Page() {
   const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState("")
-  const token = Cookies.get("token")
+  const router = useRouter()
   const { data: agents, isLoading, isError, refetch } = useQuery({
     queryKey: ["agents", searchTerm],
     queryFn: () => fetchAgents(searchTerm),
@@ -48,6 +60,26 @@ export default function Page() {
     staleTime:10*60*1000
   })
 
+  const handleDelete = async (agentId:string)=>{
+    const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
+    // @ts-ignore
+    const resp = await axios.delete(`${process.env.NEXT_PUBLIC_URL}/api/agent`, {
+      data: { orgId, agentId }
+    })
+    if(resp.status === 200){
+      toast({
+        title:"Success",
+        description:"Agent Deleted Success"
+      })
+      refetch()
+    }else{
+      toast({
+        title:"Error",
+        description:"Failed to delete agent",
+        variant: "destructive"
+      })
+    }
+  }
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -106,12 +138,35 @@ export default function Page() {
                   <Button variant="secondary" className="p-2">
                     <Eye />
                   </Button>
-                  <Button variant="secondary" className="p-2">
-                    <Pencil />
-                  </Button>
-                  <Button variant="secondary" className="bg-red-600 p-2 text-white hover:bg-red-600/90">
-                    <Trash2 />
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger>
+                    <Button onClick={()=> router.push(`/dashboard/agent/edit/${agent._id}`)} variant="secondary" className="p-2">
+                      <Pencil />
+                    </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      Update Agent
+                    </TooltipContent>
+                  </Tooltip>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                    <Button variant="secondary" className="bg-red-600 p-2 text-white hover:bg-red-600/90">
+                      <Trash2 />
+                    </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone. This will permanently delete the agent from the servers.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={()=> handleDelete(agent._id)} className="bg-destructive hover:bg-destructive/80 text-destructive-foreground">Continue</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </TableCell>
               </TableRow>
             ))}

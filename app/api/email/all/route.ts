@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
     await connectDB();
 
     // Build the query object
-    const query = { orgId };
+    const query = { orgId, isDeleted:false };
 
     if (to) query.to = { $in: to.split(",") };
     if (from) query.from = from;

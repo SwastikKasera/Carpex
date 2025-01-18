@@ -36,7 +36,7 @@ export default function Page() {
     return (
       <div className="p-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {[...Array(5)].map((_, i) => (
-          <Skeleton key={i} className="h-24 w-full" />
+          <Skeleton key={i} className="h-40 w-full" />
         ))}
       </div>
     )

@@ -25,20 +25,20 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
     try {
         await connectDB();
-        const { searchParams } = new URL(req.url);
-        const orgId = searchParams.get('orgId');
+        const orgId = req.nextUrl.searchParams.get("orgId")
 
+        if(!orgId){
+            return NextResponse.json({
+                msg:"no orgid found"
+            }, {status:300})
+        }
         if (orgId) {
             //@ts-ignore
-            const organization = await Organization.findOne({ _id: orgId });
+            const organization = await Organization.findOne({ _id: orgId }).populate("teamList")
             if (!organization) {
                 return NextResponse.json({ error: 'Organization not found' }, { status: 404 });
             }
             return NextResponse.json(organization, { status: 200 });
-        } else {
-            //@ts-ignore
-            const organizations = await Organization.find();
-            return NextResponse.json(organizations, { status: 200 });
         }
     } catch (error:any) {
         return NextResponse.json({ error: error.message }, { status: 500 });

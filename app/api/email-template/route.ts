@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
     try {
         await connectDB();
         // @ts-ignore
-        const emailTemplate = await EmailTemplate.findOne({ _id: emailTemplateId, orgId });
+        const emailTemplate = await EmailTemplate.findOne({ _id: emailTemplateId, orgId, isDeleted:false });
         if (!emailTemplate) {
             return NextResponse.json({ msg: "Email template not found" }, { status: 404 });
         }

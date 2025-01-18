@@ -17,6 +17,7 @@ export default function Page() {
   const [formData, setFormData] = useState({
     orgId,
     companyName: "",
+    contactPerson:"",
     email: [],
     phone: "",
     country: "",
@@ -95,7 +96,6 @@ export default function Page() {
   }, []);
 
   const handleSubmitForm = async () => {
-    const token = Cookies.get("token");
     try {
       setLoading(true);
       const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/buyer`, formData);
@@ -108,6 +108,16 @@ export default function Page() {
       });
     } finally {
       setLoading(false);
+      setFormData({
+        orgId,
+        companyName: "",
+        contactPerson:"",
+        email: [],
+        phone: "",
+        country: "",
+        address: "",
+        agentIds: [],
+      })
     }
   };
 

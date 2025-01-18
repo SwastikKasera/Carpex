@@ -72,6 +72,7 @@ export default function Page() {
   const [agentData, setAgentData] = useState<Map<string, Map<string, string[]>>>(new Map())
   const [selectedDateTime, setSelectedDateTime] = useState("")
   const [followUpSwitch, setFollowUpSwitch] = useState(false)
+  const [popoverOpen, setPopoverOpen] = useState(false)
   const handleSwitchChange = () => {
     setFollowUpSwitch((prev) => !prev)
   }
@@ -103,8 +104,7 @@ export default function Page() {
     },
   ])
 
-
-  const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
+  const orgId = typeof window !== "undefined" ? localStorage.getItem("orgId") : null
   // const orgId = "6748b23a924072f609f97197";
   // const [page, setPage] = useState(1);
   const fetchAgents = async () => {
@@ -246,7 +246,7 @@ export default function Page() {
           if (emails.includes(email)) {
             // @ts-ignore
             const filteredEmails = emails.filter((e: string) => e !== email)
-            
+
             if (filteredEmails.length > 0) {
               agentsMap.set(agentId, filteredEmails)
             } else {
@@ -271,20 +271,16 @@ export default function Page() {
     })
   }
 
-  const handleFollowDateTime = (formattedDateTime:any, type:string) => {
-    const { date, time } = formattedDateTime;
-      
-        // Combine date and time into a single string
-        const localDateTime = `${date} ${time}`;
-        console.log("localDateTime", localDateTime)
-        const format = "DD-MM-YYYY HH:mm";
-        const utcDate = moment(localDateTime, format).utcOffset("+05:30").utc().format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-        setFollowUp((prev) =>
-          prev.map((item) =>
-            item.type === type ? { ...item, timeStamp: utcDate } : item
-          )
-        );
-  };
+  const handleFollowDateTime = (formattedDateTime: any, type: string) => {
+    const { date, time } = formattedDateTime
+
+    // Combine date and time into a single string
+    const localDateTime = `${date} ${time}`
+    console.log("localDateTime", localDateTime)
+    const format = "DD-MM-YYYY HH:mm"
+    const utcDate = moment(localDateTime, format).utcOffset("+05:30").utc().format("YYYY-MM-DDTHH:mm:ss.SSSZ")
+    setFollowUp((prev) => prev.map((item) => (item.type === type ? { ...item, timeStamp: utcDate } : item)))
+  }
 
   const handleDateTimeChange = (formattedDateTime: { date: string; time: string }) => {
     const { date, time } = formattedDateTime
@@ -307,91 +303,87 @@ export default function Page() {
 
   // FORMATTING WORKFLOW DATA
   // Format buyer and agent data from Maps to required array structure
-function formatBuyerData(buyerData: Map<string, string[]>, agentData: Map<string, Map<string, string[]>>) {
-  const formattedData:any = []
-  
-  buyerData.forEach((buyerEmails, buyerId) => {
-    const buyerAgents = agentData.get(buyerId) || new Map()
-    const agentEntries = Array.from(buyerAgents.entries())
-    
-    formattedData.push({
-      buyerEmail: buyerEmails,
-      buyerId: buyerId,
-      agentId: agentEntries.map(([agentId]) => agentId),
-      agentEmail: agentEntries.flatMap(([_, emails]) => emails)
+  function formatBuyerData(buyerData: Map<string, string[]>, agentData: Map<string, Map<string, string[]>>) {
+    const formattedData: any = []
+
+    buyerData.forEach((buyerEmails, buyerId) => {
+      const buyerAgents = agentData.get(buyerId) || new Map()
+      const agentEntries = Array.from(buyerAgents.entries())
+
+      formattedData.push({
+        buyerEmail: buyerEmails,
+        buyerId: buyerId,
+        agentId: agentEntries.map(([agentId]) => agentId),
+        agentEmail: agentEntries.flatMap(([_, emails]) => emails),
+      })
     })
-  })
-  
-  return formattedData
-}
 
-// Format design data from Map to required array structure
-function formatDesignData(designPrices: Map<string, { currency: string; price: number; unit: string }>) {
-  return Array.from(designPrices.entries()).map(([designId, details]) => ({
-    designId,
-    designPrice: details.price,
-    designPriceCurrency: details.currency,
-    designUnit: details.unit
-  }))
-}
-
-async function submitWorkflow({
-  workflowName,
-  buyerData,
-  agentData,
-  designPrices,
-  emailTemplateData,
-  selectedDateTime,
-  followUp,
-  followUpSwitch
-}: {
-  workflowName: string
-  buyerData: Map<string, string[]>
-  agentData: Map<string, Map<string, string[]>>
-  designPrices: Map<string, { currency: string; price: number; unit: string }>
-  emailTemplateData: { templateId: string }
-  selectedDateTime: string
-  followUp: Array<{ type: string; templateId: string; timeStamp: string; tempName:string; }>
-  followUpSwitch: boolean
-}) {
-  try {
-    // Parse the UTC datetime string to get date and time
-
-    const payload = {
-      orgId, // Your organization ID
-      name: workflowName,
-      buyerData: formatBuyerData(buyerData, agentData),
-      designData: formatDesignData(designPrices),
-      pdfTemplateId: "1", // Default template ID
-      addAgentInCc: true,
-      sendDirectToAgent: false,
-      directAgentEmailData: {
-        subject: "",
-        body: ""
-      },
-      scheduleDate: selectedDateTime,
-      scheduleTime: selectedDateTime,
-      emailTemplateId: emailTemplateData.templateId,
-      followUp: followUp,
-      wantFollowUp: followUpSwitch
-    }
-
-    const response = await axios.post(
-      `${process.env.NEXT_PUBLIC_URL}/api/workflow`,
-      payload,
-      {
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      }
-    )
-
-    return response.data
-  } catch (error) {
-    console.error('Error submitting workflow:', error)
-    throw error
+    return formattedData
   }
-}
+
+  // Format design data from Map to required array structure
+  function formatDesignData(designPrices: Map<string, { currency: string; price: number; unit: string }>) {
+    return Array.from(designPrices.entries()).map(([designId, details]) => ({
+      designId,
+      designPrice: details.price,
+      designPriceCurrency: details.currency,
+      designUnit: details.unit,
+    }))
+  }
+
+  async function submitWorkflow({
+    workflowName,
+    buyerData,
+    agentData,
+    designPrices,
+    emailTemplateData,
+    selectedDateTime,
+    followUp,
+    followUpSwitch,
+  }: {
+    workflowName: string
+    buyerData: Map<string, string[]>
+    agentData: Map<string, Map<string, string[]>>
+    designPrices: Map<string, { currency: string; price: number; unit: string }>
+    emailTemplateData: { templateId: string }
+    selectedDateTime: string
+    followUp: Array<{ type: string; templateId: string; timeStamp: string; tempName: string }>
+    followUpSwitch: boolean
+  }) {
+    try {
+      // Parse the UTC datetime string to get date and time
+
+      const payload = {
+        orgId, // Your organization ID
+        name: workflowName,
+        buyerData: formatBuyerData(buyerData, agentData),
+        designData: formatDesignData(designPrices),
+        pdfTemplateId: "1", // Default template ID
+        addAgentInCc: true,
+        sendDirectToAgent: false,
+        directAgentEmailData: {
+          subject: "",
+          body: "",
+        },
+        scheduleDate: selectedDateTime,
+        scheduleTime: selectedDateTime,
+        emailTemplateId: emailTemplateData.templateId,
+        followUp: followUp,
+        wantFollowUp: followUpSwitch,
+      }
+
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/workflow`, payload, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+
+      return response.data
+    } catch (error) {
+      console.error("Error submitting workflow:", error)
+      throw error
+    }
+  }
 
   // Usage in your component:
   const handleSubmitWorkflow = async () => {
@@ -405,9 +397,9 @@ async function submitWorkflow({
         emailTemplateData,
         selectedDateTime,
         followUp,
-        followUpSwitch
+        followUpSwitch,
       })
-      
+
       toast({
         title: "Success",
         description: "Workflow created successfully",
@@ -416,7 +408,7 @@ async function submitWorkflow({
       toast({
         title: "Error",
         description: "Failed to create workflow",
-        variant: "destructive"
+        variant: "destructive",
       })
     } finally {
       setLoading(false)
@@ -434,7 +426,7 @@ async function submitWorkflow({
       <div className="grid grid-cols-3 gap-2 p-5">
         <div className="col-span-1">
           <Label>Workflow Name</Label>
-          <Input onChange={(e:any)=> setWorkflowName(e.target.value)} type="text" placeholder="Workflow Name" />
+          <Input onChange={(e: any) => setWorkflowName(e.target.value)} type="text" placeholder="Workflow Name" />
         </div>
       </div>
       <div className="flex items-center justify-between px-5">
@@ -447,9 +439,13 @@ async function submitWorkflow({
           )}
         </div>
       </div>
-      <div className="flex w-full items-center justify-between gap-2 px-5 mt-2">
-        <div className="w-2/5 flex justify-start items-center gap-2">
-          <Input onChange={(e: any) => setSearchTerm(e.target.value)} type="text" placeholder="Search for design name" />
+      <div className="mt-2 flex w-full items-center justify-between gap-2 px-5">
+        <div className="flex w-2/5 items-center justify-start gap-2">
+          <Input
+            onChange={(e: any) => setSearchTerm(e.target.value)}
+            type="text"
+            placeholder="Search for design name"
+          />
           <Button onClick={() => refetchDesign()} variant={"secondary"}>
             <Search />
           </Button>
@@ -517,7 +513,7 @@ async function submitWorkflow({
                     <Link href={des.carpetPic}>View</Link>
                   </TableCell>
                   <TableCell>
-                    <Popover>
+                    <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                       <PopoverTrigger className="w-full">
                         <Button variant="outline" className="w-full">
                           {designPrices.has(des._id)
@@ -615,9 +611,10 @@ async function submitWorkflow({
                             <Button
                               variant="default"
                               className="w-full"
-                              onClick={() =>
+                              onClick={() => {
+                                setPopoverOpen(false)
                                 handleDesignDetails(tempData.currency, tempData.price, tempData.unit, des._id)
-                              }
+                              }}
                             >
                               Save
                             </Button>
@@ -651,7 +648,9 @@ async function submitWorkflow({
         </TabsList>
         <TabsContent value="buyer">
           <h3 className="pt-4 text-2xl">Select Buyer to send Email</h3>
-          <p className="py-2 text-muted-foreground">Selected agent will recieve same email of thier respective buyer.</p>
+          <p className="py-2 text-muted-foreground">
+            Selected agent will recieve same email of thier respective buyer.
+          </p>
           <Table>
             <TableHeader>
               <TableRow>
@@ -703,22 +702,22 @@ async function submitWorkflow({
             <CardDescription>
               Selected email template will be used to send email to buyer at scheduled time
             </CardDescription>
-          <div className="mt-4 grid grid-cols-2 gap-4">
-            <div className="col-span-1">
-              <Label>Select Email Template</Label>
-              <EmailTemplateDialog
-                btnName="Select Email Template"
-                emailTemplateData={emailTemplateData}
-                setEmailTemplateData={setEmailTemplateData}
-                emailTemplates={emailTemplates}
-              />
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              <div className="col-span-1">
+                <Label>Select Email Template</Label>
+                <EmailTemplateDialog
+                  btnName="Select Email Template"
+                  emailTemplateData={emailTemplateData}
+                  setEmailTemplateData={setEmailTemplateData}
+                  emailTemplates={emailTemplates}
+                />
+              </div>
+              <div className="col-span-1">
+                <Label>Schedule Date/Time</Label>
+                <DateTimePicker onDateTimeChange={handleDateTimeChange} />
+              </div>
             </div>
-            <div className="col-span-1">
-              <Label>Schedule Date/Time</Label>
-              <DateTimePicker onDateTimeChange={handleDateTimeChange} />
-            </div>
-          </div>
-            </Card>
+          </Card>
           <Card className="mt-4 bg-secondary/30 p-3">
             <CardTitle className="flex items-center justify-start gap-4">
               <span className="text-2xl">Follow Up</span>
@@ -728,18 +727,18 @@ async function submitWorkflow({
               <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-8">
                 <div className="col-span-1 flex flex-col gap-1">
                   <Label className="mb-2">If Email is not opened</Label>
-                  <DateTimePicker onDateTimeChange={(formattedDateTime) => handleFollowDateTime(formattedDateTime, "mail_not_seen")} />
+                  <DateTimePicker
+                    onDateTimeChange={(formattedDateTime) => handleFollowDateTime(formattedDateTime, "mail_not_seen")}
+                  />
                   <EmailTemplateDialog
                     btnName="Unseen Email Template"
                     emailTemplateData={{
-                      tempName: followUp.find(item => item.type === "mail_not_seen")?.tempName!,
-                      templateId: followUp.find(item => item.type === "mail_not_seen")?.templateId!
+                      tempName: followUp.find((item) => item.type === "mail_not_seen")?.tempName!,
+                      templateId: followUp.find((item) => item.type === "mail_not_seen")?.templateId!,
                     }}
-                    setEmailTemplateData={(templateData:any) =>
+                    setEmailTemplateData={(templateData: any) =>
                       setFollowUp((prev) =>
-                        prev.map((item) =>
-                          item.type === "mail_not_seen" ? { ...item, ...templateData } : item
-                        )
+                        prev.map((item) => (item.type === "mail_not_seen" ? { ...item, ...templateData } : item))
                       )
                     }
                     emailTemplates={emailTemplates}
@@ -747,18 +746,18 @@ async function submitWorkflow({
                 </div>
                 <div className="col-span-1 flex flex-col gap-1">
                   <Label className="mb-2">If Email is opened</Label>
-                  <DateTimePicker onDateTimeChange={(formattedDateTime) => handleFollowDateTime(formattedDateTime, "mail_seen")} />
+                  <DateTimePicker
+                    onDateTimeChange={(formattedDateTime) => handleFollowDateTime(formattedDateTime, "mail_seen")}
+                  />
                   <EmailTemplateDialog
                     btnName="Seen Email Template"
                     emailTemplateData={{
-                      tempName: followUp.find(item => item.type === "mail_seen")?.tempName!,
-                      templateId: followUp.find(item => item.type === "mail_seen")?.templateId!
+                      tempName: followUp.find((item) => item.type === "mail_seen")?.tempName!,
+                      templateId: followUp.find((item) => item.type === "mail_seen")?.templateId!,
                     }}
-                    setEmailTemplateData={(templateData:any) =>
+                    setEmailTemplateData={(templateData: any) =>
                       setFollowUp((prev) =>
-                        prev.map((item) =>
-                          item.type === "mail_seen" ? { ...item, ...templateData } : item
-                        )
+                        prev.map((item) => (item.type === "mail_seen" ? { ...item, ...templateData } : item))
                       )
                     }
                     emailTemplates={emailTemplates}
@@ -766,18 +765,20 @@ async function submitWorkflow({
                 </div>
                 <div className="col-span-1 flex flex-col gap-1">
                   <Label className="mb-2">If Email is seen but PDF is not opened</Label>
-                  <DateTimePicker onDateTimeChange={(formattedDateTime) => handleFollowDateTime(formattedDateTime, "attach_not_opened")} />
+                  <DateTimePicker
+                    onDateTimeChange={(formattedDateTime) =>
+                      handleFollowDateTime(formattedDateTime, "attach_not_opened")
+                    }
+                  />
                   <EmailTemplateDialog
                     btnName="Unseen Pdf Email Template"
                     emailTemplateData={{
-                      tempName: followUp.find(item => item.type === "attach_not_opened")?.tempName!,
-                      templateId: followUp.find(item => item.type === "attach_not_opened")?.templateId!
+                      tempName: followUp.find((item) => item.type === "attach_not_opened")?.tempName!,
+                      templateId: followUp.find((item) => item.type === "attach_not_opened")?.templateId!,
                     }}
-                    setEmailTemplateData={(templateData:any) =>
+                    setEmailTemplateData={(templateData: any) =>
                       setFollowUp((prev) =>
-                        prev.map((item) =>
-                          item.type === "attach_not_opened" ? { ...item, ...templateData } : item
-                        )
+                        prev.map((item) => (item.type === "attach_not_opened" ? { ...item, ...templateData } : item))
                       )
                     }
                     emailTemplates={emailTemplates}
@@ -785,18 +786,18 @@ async function submitWorkflow({
                 </div>
                 <div className="col-span-1 flex flex-col gap-1">
                   <Label className="mb-2">If Email & PDF is seen but send no Response</Label>
-                  <DateTimePicker onDateTimeChange={(formattedDateTime) => handleFollowDateTime(formattedDateTime, "attach_opened")} />
+                  <DateTimePicker
+                    onDateTimeChange={(formattedDateTime) => handleFollowDateTime(formattedDateTime, "attach_opened")}
+                  />
                   <EmailTemplateDialog
                     btnName="Seen Pdf Email Template"
                     emailTemplateData={{
-                      tempName: followUp.find(item => item.type === "attach_opened")?.tempName!,
-                      templateId: followUp.find(item => item.type === "attach_opened")?.templateId!
+                      tempName: followUp.find((item) => item.type === "attach_opened")?.tempName!,
+                      templateId: followUp.find((item) => item.type === "attach_opened")?.templateId!,
                     }}
-                    setEmailTemplateData={(templateData:any) =>
+                    setEmailTemplateData={(templateData: any) =>
                       setFollowUp((prev) =>
-                        prev.map((item) =>
-                          item.type === "attach_opened" ? { ...item, ...templateData } : item
-                        )
+                        prev.map((item) => (item.type === "attach_opened" ? { ...item, ...templateData } : item))
                       )
                     }
                     emailTemplates={emailTemplates}
@@ -804,7 +805,9 @@ async function submitWorkflow({
                 </div>
               </div>
             ) : (
-              <p className="text-muted-foreground">You can automate follow on the basis of status of the emails you send </p>
+              <p className="text-muted-foreground">
+                You can automate follow on the basis of status of the emails you send{" "}
+              </p>
             )}
           </Card>
         </TabsContent>
@@ -862,13 +865,11 @@ async function submitWorkflow({
       <Button onClick={handleSubmitWorkflow}>Save Workflow</Button>
       <Dialog>
         <DialogTrigger>
-          <Button>{loading ? <Loader className="animate animate-spin"/> :"Preview Workflow"}</Button>
+          <Button>{loading ? <Loader className="animate animate-spin" /> : "Preview Workflow"}</Button>
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              Are you Sure ?
-            </DialogTitle>
+            <DialogTitle>Are you Sure ?</DialogTitle>
             <DialogDescription>
               Review once again the workflow because it <strong>cannot be undone.</strong>
             </DialogDescription>

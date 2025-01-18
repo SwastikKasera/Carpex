@@ -171,7 +171,7 @@ export async function GET(req: NextRequest) {
 
     // Find the design by orgId
     //@ts-ignore
-    const design = await Design.findOne({ _id: orgId }).exec()
+    const design = await Design.findOne({ _id: orgId, isDeleted:false }).exec()
 
     if (!design) {
       return NextResponse.json(
@@ -205,4 +205,27 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function DELETE(req: NextRequest) {}
+export async function DELETE(req: NextRequest) {
+  const body = await req.json() as any
+  const { orgId, designId } = body
+
+  if(!orgId || !designId){
+    return NextResponse.json({
+      msg:"orgid and designid is required"
+    }, {status:300})
+  }
+  try {
+    await connectDB()
+    // @ts-ignore
+    const deletedData = await Design.findById({orgId, _id:designId})
+    deletedData.isDeleted = true
+    await deletedData.save()
+    return NextResponse.json({
+      msg: "design deleted success"
+    }, {status: 200})
+  } catch (error) {
+    return NextResponse.json({
+      msg: "Server error in deletin design"
+    }, {status: 500})
+  }
+}
