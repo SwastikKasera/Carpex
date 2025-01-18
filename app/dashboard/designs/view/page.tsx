@@ -107,7 +107,12 @@ export default function Page() {
         <div className="justify-left flex items-center gap-2 px-5">
           <Input
             className="w-1/4"
-            value={searchInput} // Bind to the input state
+            value={searchInput}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                refetch(); // Trigger the search
+              }
+            }}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search design no, quality or shape"
           />

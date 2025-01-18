@@ -105,7 +105,12 @@ export default function Page() {
         <div className="flex items-center justify-left gap-2 px-5">
           <Input 
             className="w-1/4" 
-            onChange={(e) => setSearchTerm(e.target.value)} 
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                refetch(); // Trigger the search
+              }
+            }}
             placeholder="Search name, email or phone" 
           />
           <Button variant="secondary" onClick={() => refetch()}>

@@ -108,6 +108,11 @@ export default function Page() {
           <Input
             className="w-1/4"
             value={searchTerm}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                refetch(); // Trigger the search
+              }
+            }}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search company, email or country"
           />
