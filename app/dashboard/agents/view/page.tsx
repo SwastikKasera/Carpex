@@ -135,39 +135,47 @@ export default function Page() {
                 <TableCell>{agent.district}</TableCell>
                 <TableCell>{agent.state}</TableCell>
                 <TableCell className="flex items-end justify-end gap-2 text-right">
-                  <Button variant="secondary" className="p-2">
-                    <Eye />
-                  </Button>
                   <Tooltip>
                     <TooltipTrigger>
-                    <Button onClick={()=> router.push(`/dashboard/agent/edit/${agent._id}`)} variant="secondary" className="p-2">
-                      <Pencil />
-                    </Button>
+                      <Button onClick={() => router.push(`/dashboard/agent/edit/${agent._id}`)} variant="secondary" className="p-2">
+                        <Pencil />
+                      </Button>
                     </TooltipTrigger>
                     <TooltipContent>
                       Update Agent
                     </TooltipContent>
                   </Tooltip>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                    <Button variant="secondary" className="bg-red-600 p-2 text-white hover:bg-red-600/90">
-                      <Trash2 />
-                    </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          This action cannot be undone. This will permanently delete the agent from the servers.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={()=> handleDelete(agent._id)} className="bg-destructive hover:bg-destructive/80 text-destructive-foreground">Continue</AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
+
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="secondary" className="bg-red-600 p-2 text-white hover:bg-red-600/90">
+                            <Trash2 />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This action cannot be undone. This will permanently delete the agent from the servers.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDelete(agent._id)} className="bg-destructive hover:bg-destructive/80 text-destructive-foreground">
+                              Continue
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      Delete Agent
+                    </TooltipContent>
+                  </Tooltip>
                 </TableCell>
+
               </TableRow>
             ))}
           </TableBody>

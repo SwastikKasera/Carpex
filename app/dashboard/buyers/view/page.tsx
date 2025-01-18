@@ -139,12 +139,9 @@ export default function Page() {
                 <TableCell>{buyer.country}</TableCell>
                 <TableCell>{buyer.contactPerson}</TableCell>
                 <TableCell className="flex items-end justify-end gap-2 text-right">
-                  <Button variant="secondary" className="p-2">
-                    <Eye />
-                  </Button>
                   <Tooltip>
                     <TooltipTrigger>
-                    <Button onClick={()=> router.push(`/dashboard/buyer/edit/${buyer._id}`)} variant="secondary" className="p-2">
+                    <Button onClick={()=> router.push(`/dashboard/buyers/edit/${buyer._id}`)} variant="secondary" className="p-2">
                       <Pencil />
                     </Button>
                     </TooltipTrigger>
@@ -153,11 +150,18 @@ export default function Page() {
                     </TooltipContent>
                   </Tooltip>
                   <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                    <Button variant="secondary" className="bg-red-600 p-2 text-white hover:bg-red-600/90">
-                      <Trash2 />
-                    </Button>
-                    </AlertDialogTrigger>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="secondary" className="bg-red-600 p-2 text-white hover:bg-red-600/90">
+                            <Trash2 />
+                          </Button>
+                        </AlertDialogTrigger>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        Delete Buyer
+                      </TooltipContent>
+                    </Tooltip>
                     <AlertDialogContent>
                       <AlertDialogHeader>
                         <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
@@ -167,7 +171,9 @@ export default function Page() {
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={()=> handleDelete(buyer._id)} className="bg-destructive hover:bg-destructive/80 text-destructive-foreground">Continue</AlertDialogAction>
+                        <AlertDialogAction onClick={() => handleDelete(buyer._id)} className="bg-destructive hover:bg-destructive/80 text-destructive-foreground">
+                          Continue
+                        </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>

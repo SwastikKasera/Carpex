@@ -72,6 +72,7 @@ export default function Page() {
 
   const handleDeleteDesign = async (designId:string)=>{
     const orgId = typeof window !== "undefined" ? localStorage.getItem("orgId") : null
+    // @ts-ignore
     const resp = await axios.delete(`${process.env.NEXT_PUBLIC_URL}/api/design`, {orgId:orgId, designId})
     if(resp.status === 200){
       toast({
@@ -149,9 +150,6 @@ export default function Page() {
                 </TableCell>
                 <TableCell className="flex items-end justify-end gap-2 text-right">
                   <Button variant="secondary" className="p-2">
-                    <Eye />
-                  </Button>
-                  <Button variant="secondary" className="p-2">
                     <Pencil />
                   </Button>
                   <AlertDialog>
@@ -169,7 +167,7 @@ export default function Page() {
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction>Continue</AlertDialogAction>
+                        <AlertDialogAction onClick={() => handleDeleteDesign(design._id)} className="bg-destructive hover:bg-destructive/80 text-destructive-foreground">Continue</AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>

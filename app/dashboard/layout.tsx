@@ -79,8 +79,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <AppSidebar />
       <div className="w-full">
         <div className="flex justify-between p-5">
-          <Button onClick={() => router.push("/dashboard")} variant="secondary">
-            <ChevronLeft /> Dashboard
+          <Button onClick={() => router.back()} variant="secondary">
+            <ChevronLeft /> Back
           </Button>
           <div className="flex justify-end items-center gap-3">
             <RateWithArrow current={rates.USD} previous={yesterdayRates.USD} currency="USD" />

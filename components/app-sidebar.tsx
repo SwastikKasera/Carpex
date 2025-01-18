@@ -35,6 +35,7 @@ import { Progress } from "./ui/progress"
 import { Card } from "./ui/card"
 import { Label } from "./ui/label"
 import { Skeleton } from "./ui/skeleton"
+import Image from "next/image"
 
 // This is sample data.
 const data = {
@@ -225,7 +226,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        {/* <TeamSwitcher teams={data.teams} /> */}
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />

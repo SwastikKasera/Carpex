@@ -206,12 +206,13 @@ function Page() {
           </Dialog>
         </div>
         <div className="col-span-1">
+          <Label>Schedule Date/Time</Label>
           <DateTimePicker onDateTimeChange={handleDateTimeChange} />
         </div>
       </div>
-      <div className="p-5">
+      <div className="px-5">
         <Label>Select Buyers</Label>
-        <ScrollArea className="h-96">
+        <ScrollArea className="h-72">
           <Table>
             <TableHeader>
               <TableRow>
