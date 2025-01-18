@@ -282,7 +282,7 @@ pulsecron.define("send-followup-email", async (job: any) => {
 })
 
 pulsecron.define("send-invitation-gmail", async (job) => {
-  const { to, orgId, refreshToken, accessToken, invitationId, buyerId, templateBody, templateSubject, emailTemplateId } = job.attrs.data
+  const { to, orgId, invitationId, buyerId, templateBody, templateSubject, emailTemplateId } = job.attrs.data
   const { replacedBody, replacedSubject } = await emailVariableReplace({templateBody, buyerId, orgId, templateSubject});
   const invitationEmail = new InvitationEmail({
     to,
@@ -294,8 +294,10 @@ pulsecron.define("send-invitation-gmail", async (job) => {
   })
   await invitationEmail.save()
   const addedTrackingInBody = `${replacedBody} <img src="${process.env.NEXT_PUBLIC_URL}/api/track/invitation?invitationId=${invitationEmail._id.toString()}" alt="tracking_img" style="display: none;"/>`
+  const credentials = await GetGoogleAccessToken(orgId)
   try {
-    await sendEmailUsingGmail({to, subject:replacedSubject, html:addedTrackingInBody, refreshToken, accessToken})
+    // @ts-ignore
+    await sendEmailUsingGmail({to, subject:replacedSubject, html:addedTrackingInBody, refreshToken:credentials.refresh_token, accessToken:credentials.access_token})
     console.log("gmail send", to)
   } catch (error: any) {
     console.error(`Error sending email: ${error.message}`);

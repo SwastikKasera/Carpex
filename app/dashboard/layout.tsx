@@ -44,7 +44,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         USD: dollarResp.data.data.INR,
         EUR: eurResp.data.data.INR
       }
-      console.log(newRates, dollarResp.data, eurResp.data)
+      // console.log(newRates, dollarResp.data, eurResp.data)
      
       setRates(newRates)
       localStorage.setItem("dollarRate", newRates.USD.toString())

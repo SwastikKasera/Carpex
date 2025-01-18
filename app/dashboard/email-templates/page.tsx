@@ -141,7 +141,7 @@ export default function Page() {
 
         <Card className="p-4">
           <h2 className="mb-2 text-lg font-medium">Available Variables</h2>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-sm">
             Use these variables in the email body and subject. They will be replaced dynamically when sending emails.
           </p>
           <ul className="mt-2 flex items-start justify-start gap-3">

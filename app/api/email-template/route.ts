@@ -28,7 +28,10 @@ export async function GET(req: NextRequest) {
         if (!emailTemplate) {
             return NextResponse.json({ msg: "Email template not found" }, { status: 404 });
         }
-        return NextResponse.json(emailTemplate, { status: 200 });
+        return NextResponse.json({
+            msg:"Email template fetched success",
+            emailTemplate
+        }, {status: 200});
     } catch (error) {
         return NextResponse.json({ msg: "Failed to retrieve email template", error }, { status: 500 });
     }
@@ -81,9 +84,8 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-    const { searchParams } = new URL(req.url);
-    const emailTemplateId = searchParams.get("emailTemplateId");
-    const orgId = searchParams.get("orgId");
+    const emailTemplateId = req.nextUrl.searchParams.get("emailTemplateId");
+    const orgId = req.nextUrl.searchParams.get("orgId");
 
     if (!emailTemplateId || !orgId) {
         return NextResponse.json({ msg: "Missing emailTemplateId or orgId" }, { status: 400 });
@@ -91,10 +93,10 @@ export async function DELETE(req: NextRequest) {
 
     try {
         await connectDB();
-        const result = await EmailTemplate.deleteOne({ _id: emailTemplateId, orgId });
-        if (result.deletedCount === 0) {
-            return NextResponse.json({ msg: "Email template not found" }, { status: 404 });
-        }
+        // @ts-ignore
+        const result = await EmailTemplate.findById({ _id: emailTemplateId, orgId });
+        result.isDeleted = true
+        await result.save()
         return NextResponse.json({ msg: "Email template deleted successfully" }, { status: 200 });
     } catch (error) {
         return NextResponse.json({ msg: "Failed to delete email template", error }, { status: 500 });

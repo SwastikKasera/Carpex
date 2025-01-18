@@ -5,13 +5,25 @@ import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 import axios from "axios"
 import { useEffect, useState } from "react"
-import Cookies from "js-cookie"
 import { Eye, Filter, Loader, Pencil, Search, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { useQuery } from "@tanstack/react-query"
 
 const typeColors: { [key: string]: string } = {
   mail_seen: "bg-green-500 text-white hover:bg-green-500/90",
@@ -33,12 +45,8 @@ const emailTypesList = [
 
 export default function Page() {
   const { toast } = useToast()
-  const [pageLoading, setPageLoading] = useState(true)
-  const [emailTempSearch, setEmailTempSearch] = useState("")
   const [selectedTypes, setSelectedTypes] = useState<string[]>([])
-  const [emailTemplate, setEmailTemplate] = useState([])
   const router = useRouter()
-  const token = Cookies.get("token")
 
   const toggleSelection = (type: string) => {
     setSelectedTypes((prevSelected) =>
@@ -46,47 +54,53 @@ export default function Page() {
     )
   }
   const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
-  const searchEmailTemplates = async () => {
-    try {
-      const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/email-template/all`, {
-        params: {
-          orgId,
-          type: selectedTypes.join(","),
-        },
-      })
-      setEmailTemplate(resp.data.emailTemplates)
-    } catch (error) {
-      toast({
-        title: "Something went wrong",
-        description: "Some Error occured while fetching email templates",
-        variant: "destructive",
-      })
+  
+  const getEmailTemplates = async () => {
+    const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/email-template/all`, {
+      params: {
+        orgId,
+        type: selectedTypes.join(","),
+      },
+    })
+
+    if(resp.status === 200){
+      return resp.data.emailTemplates
     }
   }
 
-  useEffect(() => {
-    const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
-    const getEmailTemplates = async () => {
-      try {
-        setPageLoading(true)
-        const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/email-template/all`, {
-          params: {
-            orgId,
-          },
-        })
-        setEmailTemplate(resp.data.emailTemplates)
-      } catch (error) {
-        toast({
-          title: "Something went wrong",
-          description: "Some Error occured while fetching email templates",
-          variant: "destructive",
-        })
-      } finally {
-        setPageLoading(false)
+  const { data:emailTemplate, isLoading:pageLoading, isError, refetch} = useQuery({
+    queryFn: () => getEmailTemplates(),
+    queryKey:['templates'],
+    retry: 1,
+    staleTime: 10*60*1000
+  })
+
+  useEffect(()=>{
+    refetch()
+  },[selectedTypes])
+
+
+  const handleDelete = async (templateId:string)=>{
+    const resp = await axios.delete(`${process.env.NEXT_PUBLIC_URL}/api/email-template`, {
+      params: {
+        orgId,
+        emailTemplateId:templateId
       }
+    })
+    if(resp.status === 200){
+      toast({
+        title: "Success",
+        description: "Template delete successfully"
+      })
+      refetch()
+    }else {
+      toast({
+        title: "Error",
+        description: "Something went wrong while deleting template",
+        variant:"destructive"
+      })
     }
-    getEmailTemplates()
-  }, [])
+  }
 
   if (pageLoading) {
     return (
@@ -121,14 +135,6 @@ export default function Page() {
                 </div>
               </PopoverContent>
             </Popover>
-            <Input
-              className="w-1/4"
-              onChange={(e) => setEmailTempSearch(e.target.value)}
-              placeholder="Search company, email or country"
-            />
-            <Button variant="secondary" onClick={() => searchEmailTemplates()}>
-              <Search />
-            </Button>
           </div>
         </div>
         <div className="p-5">
@@ -155,12 +161,44 @@ export default function Page() {
                     </Badge>
                   </TableCell>
                   <TableCell className="flex items-end justify-end gap-2 text-right">
-                    <Button variant="secondary" className="p-2">
-                      <Pencil />
-                    </Button>
-                    <Button variant="secondary" className="bg-red-600 p-2 text-white hover:bg-red-600/90">
-                      <Trash2 />
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger>
+                      <Button onClick={()=> router.push(`/dashboard/email-templates/edit/${router}`)} variant="secondary" className="p-2">
+                        <Pencil />
+                      </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        Update Template
+                      </TooltipContent>
+                    </Tooltip>
+                    <AlertDialog>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="secondary" className="bg-red-600 p-2 text-white hover:bg-red-600/90">
+                              <Trash2 />
+                            </Button>
+                          </AlertDialogTrigger>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          Delete Template
+                        </TooltipContent>
+                      </Tooltip>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This action cannot be undone. This will permanently delete the template from the servers.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDelete(emt._id)} className="bg-destructive hover:bg-destructive/80 text-destructive-foreground">
+                              Continue
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                   </TableCell>
                 </TableRow>
               ))}

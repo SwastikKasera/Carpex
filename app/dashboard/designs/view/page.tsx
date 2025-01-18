@@ -149,9 +149,9 @@ export default function Page() {
                   </div>
                 </TableCell>
                 <TableCell className="flex items-end justify-end gap-2 text-right">
-                  <Button variant="secondary" className="p-2">
+                  {/* <Button variant="secondary" className="p-2">
                     <Pencil />
-                  </Button>
+                  </Button> */}
                   <AlertDialog>
                     <AlertDialogTrigger>
                       <Button variant="secondary" className="bg-red-600 p-2 text-white hover:bg-red-600/90">

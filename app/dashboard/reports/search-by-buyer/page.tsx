@@ -302,7 +302,7 @@ export default function BuyerReportPage() {
         <Card key={workflow._id}>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <div className="font-semibold">Buyer: {workflow.buyerData[0]?.buyerId?.companyName}</div>
+              <div className="font-semibold">Buyer: {workflow.buyerData[0]?.buyerId?.companyName || "N/A"}</div>
               <div className="text-muted-foreground">Date: {format(new Date(workflow.createdAt), "PPp")}</div>
             </div>
           </CardHeader>
@@ -320,22 +320,26 @@ export default function BuyerReportPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {workflow.designData.map((design: any) => (
+              {workflow.designData.map((design: any) => {
+                if (!design.designId) return null;
+
+                return (
                   <TableRow key={design._id}>
-                    <TableCell>{design.designId.designNo}</TableCell>
-                    <TableCell className="capitalize">{design.designId.quality}</TableCell>
-                    <TableCell className="capitalize">{design.designId.groundcolor}</TableCell>
-                    <TableCell className="capitalize">{design.designId.bordercolor}</TableCell>
-                    <TableCell className="capitalize">{design.designId.carpetshape}</TableCell>
+                    <TableCell>{design.designId.designNo || "N/A"}</TableCell>
+                    <TableCell className="capitalize">{design.designId.quality || "N/A"}</TableCell>
+                    <TableCell className="capitalize">{design.designId.groundcolor || "N/A"}</TableCell>
+                    <TableCell className="capitalize">{design.designId.bordercolor || "N/A"}</TableCell>
+                    <TableCell className="capitalize">{design.designId.carpetshape || "N/A"}</TableCell>
                     <TableCell>
-                      {design.designId.carpetsize.width} X {design.designId.carpetsize.height}
+                      {design.designId.carpetsize.width || 0} X {design.designId.carpetsize.height || 0}
                     </TableCell>
                     <TableCell>
-                      {design.designPriceCurrency} {design.designPrice} / {design.designUnit}
+                      {design.designPriceCurrency || "N/A"} {design.designPrice || 0} / {design.designUnit || "N/A"}
                       <sup>2</sup>
                     </TableCell>
                   </TableRow>
-                ))}
+                );
+              })}
               </TableBody>
             </Table>
           </CardContent>
