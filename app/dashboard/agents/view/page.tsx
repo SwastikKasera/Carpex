@@ -137,7 +137,7 @@ export default function Page() {
                 <TableCell className="flex items-end justify-end gap-2 text-right">
                   <Tooltip>
                     <TooltipTrigger>
-                      <Button onClick={() => router.push(`/dashboard/agent/edit/${agent._id}`)} variant="secondary" className="p-2">
+                      <Button onClick={() => router.push(`/dashboard/agents/edit/${agent._id}`)} variant="secondary" className="p-2">
                         <Pencil />
                       </Button>
                     </TooltipTrigger>

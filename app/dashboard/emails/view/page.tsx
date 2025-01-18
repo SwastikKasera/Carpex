@@ -112,7 +112,11 @@ export default function Page() {
               <div className="flex justify-between items-center mb-5">
                 <Label className="text-muted-foreground">To: {emails[openedEmail]?.to}</Label>
                 <Label className="text-muted-foreground">
-                  {emails[openedEmail] && format(new Date(emails[openedEmail].createdAt), "PPp")}
+                  {emails[openedEmail]?.createdAt
+                  // eslint-disable-next-line
+                  // @ts-ignore
+                    ? format(new Date(emails[openedEmail].createdAt), "PPp")
+                    : "Date not available"}
                 </Label>
               </div>
               <p>
