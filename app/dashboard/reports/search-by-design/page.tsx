@@ -9,7 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import axios from "axios"
 import { useToast } from "@/hooks/use-toast"
 import { DatePickerWithRange } from "@/components/ui/date-range-picker"
-import { useQuery } from "@tanstack/react-query"
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { FileText, Loader } from "lucide-react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { format } from "date-fns"
@@ -19,48 +19,77 @@ import { Badge } from "@/components/ui/badge"
 
 export default function Page() {
   const [searchText, setSearchText] = useState("")
-  const [selectedDesign, setSelectedDesign] = useState({ designId: null, designNo: null });
+  const [selectedDesign, setSelectedDesign] = useState({ designId: null, designNo: null })
   const [dates, setDates] = useState({ startDate: new Date(), endDate: new Date() })
   const [searchLoading, setSearchLoading] = useState(false)
   const [data, setData] = useState(null)
+  const [page, setPage] = useState(1)
   const { toast } = useToast()
 
-  const fetchDesigns = async () => {
-    const orgId = typeof window !== "undefined" ? localStorage.getItem("orgId") : null
-    const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/design/all`, {
-      params: { orgId },
+  const orgId = typeof window !== "undefined" ? localStorage.getItem("orgId") : null
+  
+  const fetchDesigns = async ({ pageParam }: { pageParam: number }) => {
+    const response = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/design/all`, {
+      params: { orgId, page: pageParam, limit: 50},
     })
-    if (resp.status === 200) {
-      return resp.data.designs
+    return {
+      designs: response.data.designs,
+      pagination: response.data.pagination,
     }
   }
 
   const {
     data: designs,
     isLoading,
-    isError,
-  } = useQuery({
-    queryFn: fetchDesigns,
+    fetchNextPage,
+    hasNextPage,
+    isFetching,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
     queryKey: ["designs"],
+    queryFn: fetchDesigns,
+    initialPageParam: 1,
+    refetchInterval: 10 * 60 * 1000,
+    staleTime: 10 * 60 * 1000,
+    getNextPageParam: (lastPage) => {
+      const { currentPage, totalPages } = lastPage.pagination
+      if (currentPage < totalPages) {
+        return currentPage + 1 // Return the next page number
+      }
+      return undefined // No more pages to load
+    },
   })
 
-  const filteredDesigns = useMemo(() => {
-    if (!designs) return []
-    
-    const searchLower = searchText.toLowerCase()
-    return designs.filter((design: any) => 
-      // Search across multiple fields
-      design.designNo?.toLowerCase().includes(searchLower) ||
-      design.quality?.toLowerCase().includes(searchLower) ||
-      design.carpetshape?.toLowerCase().includes(searchLower) ||
-      `${design.carpetsize.width} X ${design.carpetsize.height}`.toLowerCase().includes(searchLower)
-    )
-  }, [designs, searchText])
+  console.log("designs", designs)
 
-  const handleDesignSelect = (designId:string, designNo:string) => {
+  const allDesigns = useMemo(() => {
+    return designs?.pages.flatMap((page) => page.designs) ?? [];
+  }, [designs]);
+
+  console.log("allDesigns", allDesigns)
+  const filteredDesigns = useMemo(() => {
+    if (!allDesigns) return []
+
+    const searchLower = searchText.toLowerCase()
+    return allDesigns.filter(
+      (design: any) =>
+        design.designNo?.toLowerCase().includes(searchLower) ||
+        // design.quality?.toLowerCase().includes(searchLower) ||
+        // design.carpetshape?.toLowerCase().includes(searchLower) ||
+        `${design.carpetsize.width} X ${design.carpetsize.height}`.toLowerCase().includes(searchLower)
+    )
+  }, [allDesigns, searchText])
+
+  const handleLoadMore = useCallback(() => {
+    if (!isFetchingNextPage) {
+      fetchNextPage()
+    }
+  }, [fetchNextPage, isFetchingNextPage])
+
+  const handleDesignSelect = (designId: string, designNo: string) => {
     // @ts-ignore
-    setSelectedDesign({ designId, designNo });
-  };
+    setSelectedDesign({ designId, designNo })
+  }
 
   const handleDateChange = ({ startDate, endDate }: { startDate: any; endDate: any }) => {
     setDates({
@@ -104,16 +133,16 @@ export default function Page() {
     }
   }
 
-  function exportCSV(data:any) {
+  function exportCSV(data: any) {
     if (!data || !data.workflows || data.workflows.length === 0) {
       toast({
-        title:"Export Error",
-        description:"No data found to export CSV",
-        variant:"destructive"
+        title: "Export Error",
+        description: "No data found to export CSV",
+        variant: "destructive",
       })
-      return;
+      return
     }
-  
+
     const headers = [
       "Workflow Name",
       "Buyer Company Name",
@@ -124,15 +153,15 @@ export default function Page() {
       "Ground Color",
       "Border Color",
       "Shape",
-      "Size (W x H)",
+      "Size",
       "Price",
       "Currency",
-      "Unit"
-    ];
-  
-    const rows = data.workflows.flatMap((workflow:any) => {
-      return workflow.designData.map((design:any) => {
-        const buyer = workflow.buyerData[0]?.buyerId || {};
+      "Unit",
+    ]
+
+    const rows = data.workflows.flatMap((workflow: any) => {
+      return workflow.designData.map((design: any) => {
+        const buyer = workflow.buyerData[0]?.buyerId || {}
         return [
           workflow.name || "", // Workflow Name
           buyer.companyName || "", // Buyer Company Name
@@ -146,101 +175,97 @@ export default function Page() {
           `${design.designId.carpetsize.width} X ${design.designId.carpetsize.height}` || "", // Size (W x H)
           design.designPrice || "", // Price
           design.designPriceCurrency || "", // Currency
-          design.designUnit || "" // Unit
-        ];
-      });
-    });
-  
-    const csvContent = [headers, ...rows]
-      .map((row) => row.map((value:any) => `"${value}"`).join(","))
-      .join("\n");
-  
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  
+          design.designUnit || "", // Unit
+        ]
+      })
+    })
+
+    const csvContent = [headers, ...rows].map((row) => row.map((value: any) => `"${value}"`).join(",")).join("\n")
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
+
     // Create an invisible link to download the CSV file
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "Buyer_Report.csv";
-  
+    const link = document.createElement("a")
+    link.href = URL.createObjectURL(blob)
+    link.download = "Buyer_Report.csv"
+
     // Trigger the download by programmatically clicking the link
-    link.click();
+    link.click()
   }
 
-  
-  
+  function exportExcel(data: any) {
+    const workbook = XLSX.utils.book_new()
 
-  function exportExcel(data:any) {
-    const workbook = XLSX.utils.book_new();
-  
     // Flattening data for export
-    const exportData:any = [];
-  
-    data.results.forEach((workflow:any) => {
-        workflow.designs.forEach((design:any) => {
-            workflow.buyers.forEach((buyer:any) => {
-                // Create an entry for each buyer with the associated design details
-                exportData.push({
-                    Date: format(workflow.scheduledDate, "PPp"),
-                    DesignNo: design.designNo,
-                    Quality: design.quality,
-                    Price: `${design.price} ${design.currency}`,
-                    Unit: design.unit,
-                    GroundColor: design.specifications.groundColor,
-                    BorderColor: design.specifications.borderColor,
-                    Shape: design.specifications.shape,
-                    Width: design.specifications.size.width,
-                    Height: design.specifications.size.height,
-                    WoolenYarn: design.specifications.woolenYarn,
-                    CottonYarn: design.specifications.cottonYarn,
-                    BuyerCompany: buyer.companyName,
-                    BuyerContactPerson: buyer.contactPerson,
-                    BuyerEmails: buyer.email.join(', '), // Combine multiple emails into one string
-                    BuyerAgents: buyer.agents.map((agent:any) => `${agent.name} (${agent.email})`).join(', '), // Combine agent details
-                });
-            });
-        });
-    });
-  
+    const exportData: any = []
+    const unitMap: { [key: string]: string } = { m: "sq.mtr", ft: "sq.ft", in: "sq.in" }
+
+    data.results.forEach((workflow: any) => {
+      workflow.designs.forEach((design: any) => {
+        workflow.buyers.forEach((buyer: any) => {
+          // Create an entry for each buyer with the associated design details
+          exportData.push({
+            Date: format(workflow.scheduledDate, "dd MMMM yyyy"),
+            DesignNo: design.designNo,
+            Quality: design.quality,
+            Price: `${design.currency} ${design.price}`,
+            Unit: unitMap[design.unit?.toLowerCase() as keyof typeof unitMap] || design.unit,
+            GroundColor: design.specifications.groundColor,
+            BorderColor: design.specifications.borderColor,
+            Shape: design.specifications.shape,
+            Width: design.specifications.size.width,
+            Height: design.specifications.size.height,
+            WoolenYarn: design.specifications.woolenYarn,
+            CottonYarn: design.specifications.cottonYarn,
+            BuyerCompany: buyer.companyName,
+            BuyerContactPerson: buyer.contactPerson,
+            BuyerEmails: buyer.email.join(", "), // Combine multiple emails into one string
+            BuyerAgents: buyer.agents.map((agent: any) => `${agent.name} (${agent.email})`).join(", "), // Combine agent details
+          })
+        })
+      })
+    })
+
     // Create the sheet from the data
-    const exportSheet = XLSX.utils.json_to_sheet(exportData);
-  
+    const exportSheet = XLSX.utils.json_to_sheet(exportData)
+
     // Auto-adjust column widths based on the content
-    const maxColumnLengths = {};
+    const maxColumnLengths = {}
 
     // Loop through each row to determine the maximum length for each column
-    exportData.forEach((row:any) => {
-        Object.keys(row).forEach(key => {
-            const cellValue = row[key] || '';
-            // @ts-ignore
-            maxColumnLengths[key] = Math.max(maxColumnLengths[key] || 0, cellValue.toString().length);
-        });
-    });
-    
-    // Apply the maximum column widths to the sheet
-    exportSheet['!cols'] = Object.keys(maxColumnLengths).map(key => ({
+    exportData.forEach((row: any) => {
+      Object.keys(row).forEach((key) => {
+        const cellValue = row[key] || ""
         // @ts-ignore
-        width: maxColumnLengths[key] + 2 // Add a little extra padding
-    }));
+        maxColumnLengths[key] = Math.max(maxColumnLengths[key] || 0, cellValue.toString().length)
+      })
+    })
+
+    // Apply the maximum column widths to the sheet
+    exportSheet["!cols"] = Object.keys(maxColumnLengths).map((key) => ({
+      // @ts-ignore
+      width: maxColumnLengths[key] + 2, // Add a little extra padding
+    }))
 
     // Append the sheet to the workbook
-    XLSX.utils.book_append_sheet(workbook, exportSheet, 'Designs and Buyers');
-  
+    XLSX.utils.book_append_sheet(workbook, exportSheet, "Designs and Buyers")
+
     // Write the workbook to a file
-    const filename = 'ExportedDesignsAndBuyers.xlsx';
-    XLSX.writeFile(workbook, filename);
-    console.log(`Excel file exported successfully as ${filename}`);
-}
+    const filename = "Design_report.xlsx"
+    XLSX.writeFile(workbook, filename)
+    console.log(`Excel file exported successfully as ${filename}`)
+  }
 
   function getCurrencySymbol(currencyCode: "USD" | "EUR" | "INR"): string {
     const currencySymbols: Record<"USD" | "EUR" | "INR", string> = {
       USD: "$",
       EUR: "€",
       INR: "₹",
-    };
-  
-    return currencySymbols[currencyCode];
+    }
+
+    return currencySymbols[currencyCode]
   }
-  
+
 
   if (isLoading) {
     return (
@@ -255,18 +280,21 @@ export default function Page() {
       <div className="flex items-center gap-4">
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline">{ selectedDesign.designNo || "Select Design"}</Button>
+            <Button variant="outline">{selectedDesign.designNo || "Select Design"}</Button>
           </DialogTrigger>
           <DialogContent className="max-w-4xl">
             <DialogHeader>
               <DialogTitle>Select Design</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
-              <Input
-                placeholder="Search designs..."
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-              />
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Search designs..."
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                />
+                <Button className="w-28" onClick={() => fetchNextPage()}>{isFetching ? <Loader className="animate animate-spin"/> : "Load More"}</Button>
+              </div>
               <ScrollArea className="h-72">
                 <Table>
                   <TableHeader>
@@ -286,14 +314,14 @@ export default function Page() {
                         <TableCell>{design.designNo}</TableCell>
                         <TableCell className="capitalize">{design.quality}</TableCell>
                         <TableCell className="capitalize">{design.carpetshape}</TableCell>
-                        <TableCell>{design.carpetsize.width} X {design.carpetsize.height}</TableCell>
+                        <TableCell>
+                          {design.carpetsize.width} X {design.carpetsize.height}
+                        </TableCell>
                         <TableCell>{design.groundcolor}</TableCell>
                         <TableCell>{design.bordercolor}</TableCell>
                         <TableCell>
                           <DialogTrigger>
-                          <Button onClick={() => handleDesignSelect(design.id, design.designNo)}>
-                            Select
-                            </Button>
+                            <Button onClick={() => handleDesignSelect(design.id, design.designNo)}>Select</Button>
                           </DialogTrigger>
                         </TableCell>
                       </TableRow>
@@ -310,7 +338,9 @@ export default function Page() {
         <Button onClick={handleSearch} disabled={searchLoading}>
           {searchLoading ? <Loader className="animate animate-spin" /> : "Search"}
         </Button>
-        <Button disabled={data === null} onClick={() => exportExcel(data)}>Export XLSX</Button>
+        <Button disabled={data === null} onClick={() => exportExcel(data)}>
+          Export XLSX
+        </Button>
       </div>
 
       {/* @ts-ignore */}
@@ -318,7 +348,14 @@ export default function Page() {
         <Card key={workflow._id}>
           <CardHeader>
             <div className="flex items-center justify-between">
-              <div className="font-semibold">Design No: {workflow.designs[0].designNo} <Badge className="text-sm" variant="secondary">Price: {getCurrencySymbol(workflow.designs[0].currency)} {workflow.designs[0].price} / {workflow.designs[0].unit}<sup>2</sup></Badge></div>
+              <div className="font-semibold">
+                Design No: {workflow.designs[0].designNo}{" "}
+                <Badge className="text-sm" variant="secondary">
+                  Price: {getCurrencySymbol(workflow.designs[0].currency)} {workflow.designs[0].price} /{" "}
+                  {workflow.designs[0].unit}
+                  <sup>2</sup>
+                </Badge>
+              </div>
               <div className="text-muted-foreground">Date: {format(new Date(workflow.scheduledDate), "PPp")}</div>
             </div>
           </CardHeader>
@@ -334,16 +371,16 @@ export default function Page() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {workflow.buyers.map((buyer: any, idx:number) => (
+                {workflow.buyers.map((buyer: any, idx: number) => (
                   <TableRow key={idx}>
                     <TableCell className="capitalize">{buyer.companyName}</TableCell>
                     <TableCell className="capitalize">{buyer.contactPerson}</TableCell>
                     <TableCell>{buyer.email.join(", ")}</TableCell>
-                    {buyer.agents.map((agent:any)=>(
-                        <>
+                    {buyer.agents.map((agent: any) => (
+                      <>
                         <TableCell>{agent.name || "-"}</TableCell>
                         <TableCell>{agent.email || "-"}</TableCell>
-                        </>
+                      </>
                     ))}
                   </TableRow>
                 ))}
@@ -353,10 +390,19 @@ export default function Page() {
         </Card>
       ))}
       {data === null && (
-        <div className="flex h-screen items-center justify-center flex-col gap-4">
+        <div className="flex h-screen flex-col items-center justify-center gap-4">
           <FileText className="h-16 w-16 text-muted-foreground" />
           <h2 className="text-xl font-semibold">No Data Found</h2>
           <p className="text-muted-foreground">Try another date range or design number to get report</p>
+        </div>
+      )}
+      {/* @ts-ignore */}
+      {data?.searchTerm && (
+        <div className="flex h-screen flex-col items-center justify-center gap-4">
+          <FileText className="h-16 w-16 text-muted-foreground" />
+          <h2 className="text-xl font-semibold">No Data Found</h2>
+          {/* @ts-ignore */}
+          <p className="text-muted-foreground">No data available for the design {data?.searchTerm}</p>
         </div>
       )}
     </div>

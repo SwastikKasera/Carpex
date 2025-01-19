@@ -169,6 +169,7 @@ export default function BuyerReportPage() {
       })
       return
     }
+    const unitMap: { [key: string]: string } = { m: 'sq.mtr', ft: 'sq.ft', in: 'sq.in' };
 
     const headers = [
       "Date", // Replaced "Workflow Name" with "Date"
@@ -180,7 +181,7 @@ export default function BuyerReportPage() {
       "Ground Color",
       "Border Color",
       "Shape",
-      "Size (W x H)",
+      "Size",
       "Price",
       "Currency",
       "Unit",
@@ -193,7 +194,7 @@ export default function BuyerReportPage() {
         // Convert workflow.createdAt to IST using moment.js
         const formattedDate = moment(workflow.createdAt)
           .tz("Asia/Kolkata") // Convert to IST
-          .format("DD-MMMM-YYYY HH:mm") // Format it as desired
+          .format("DD-MMMM-YYYY") // Format it as desired
 
         return [
           formattedDate || "", // Date (converted to IST)
@@ -208,7 +209,7 @@ export default function BuyerReportPage() {
           `${design.designId.carpetsize.width} X ${design.designId.carpetsize.height}` || "", // Size (W x H)
           design.designPrice || "", // Price
           design.designPriceCurrency || "", // Currency
-          design.designUnit || "", // Unit
+          unitMap[design.designUnit?.toLowerCase() as keyof typeof unitMap] || design.designUnit || "", // Unit
         ]
       })
     })
