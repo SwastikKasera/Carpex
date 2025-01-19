@@ -72,7 +72,16 @@ export default function Page() {
   const [agentData, setAgentData] = useState<Map<string, Map<string, string[]>>>(new Map())
   const [selectedDateTime, setSelectedDateTime] = useState("")
   const [followUpSwitch, setFollowUpSwitch] = useState(false)
-  const [popoverOpen, setPopoverOpen] = useState(false)
+  const [sendDirectToAgent, setSendDirectToAgent] = useState(false)
+  const [agentEmailBody, setAgentEmailBody] = useState("")
+  const [agentEmailSubject, setAgentEmailSubject] = useState("")
+  const [directAgentData, setDirectAgentData] = useState<{
+    agentId: string[];
+    agentEmail: string[];
+  }>({
+    agentId: [],
+    agentEmail: [],
+  });
   const handleSwitchChange = () => {
     setFollowUpSwitch((prev) => !prev)
   }
@@ -330,6 +339,29 @@ export default function Page() {
       designUnit: details.unit,
     }))
   }
+  const handleTabChange = (value: string) => {
+    if (value === "buyer") {
+      setSendDirectToAgent(false)
+      setDirectAgentData({ agentId: [], agentEmail: [] })
+      setAgentEmailSubject("")
+      setAgentEmailBody("")
+    } else {
+      setSendDirectToAgent(true)
+      setBuyerData(new Map())
+      setAgentData(new Map())
+    }
+  }
+  const handleCheckChangeAgent = (agentId: string, agentEmail: string) => {
+    setDirectAgentData((prevState) => ({
+      ...prevState,
+      agentId: [...prevState.agentId, agentId],
+      agentEmail: [...prevState.agentEmail, agentEmail],
+    }));
+  };
+
+  useEffect(()=>{
+    console.log(directAgentData)
+  }, [directAgentData, ])
 
   async function submitWorkflow({
     workflowName,
@@ -356,14 +388,15 @@ export default function Page() {
       const payload = {
         orgId, // Your organization ID
         name: workflowName,
-        buyerData: formatBuyerData(buyerData, agentData),
+        buyerData: sendDirectToAgent ? [] : formatBuyerData(buyerData, agentData),
+        agentData: sendDirectToAgent ? directAgentData : {},
         designData: formatDesignData(designPrices),
         pdfTemplateId: "1", // Default template ID
         addAgentInCc: true,
-        sendDirectToAgent: false,
+        sendDirectToAgent: sendDirectToAgent,
         directAgentEmailData: {
-          subject: "",
-          body: "",
+          subject: agentEmailSubject,
+          body: agentEmailBody,
         },
         scheduleDate: selectedDateTime,
         scheduleTime: selectedDateTime,
@@ -371,7 +404,8 @@ export default function Page() {
         followUp: followUp,
         wantFollowUp: followUpSwitch,
       }
-
+      console.log("payload", payload)
+      return
       const response = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/workflow`, payload, {
         headers: {
           "Content-Type": "application/json",
@@ -513,7 +547,7 @@ export default function Page() {
                     <Link href={des.carpetPic}>View</Link>
                   </TableCell>
                   <TableCell>
-                    <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+                    <Popover>
                       <PopoverTrigger className="w-full">
                         <Button variant="outline" className="w-full">
                           {designPrices.has(des._id)
@@ -612,7 +646,6 @@ export default function Page() {
                               variant="default"
                               className="w-full"
                               onClick={() => {
-                                setPopoverOpen(false)
                                 handleDesignDetails(tempData.currency, tempData.price, tempData.unit, des._id)
                               }}
                             >
@@ -639,10 +672,10 @@ export default function Page() {
       <h3 className="px-5 text-2xl">Choose whom to send</h3>
       <Tabs defaultValue="buyer" className="w-full p-5">
         <TabsList className="w-full">
-          <TabsTrigger className="w-full" value="buyer">
+          <TabsTrigger onClick={()=> handleTabChange("buyer")} className="w-full" value="buyer">
             Send to Buyer
           </TabsTrigger>
-          <TabsTrigger className="w-full" value="agent">
+          <TabsTrigger onClick={()=> handleTabChange("agent")} className="w-full" value="agent">
             Send to Agents
           </TabsTrigger>
         </TabsList>
@@ -829,7 +862,7 @@ export default function Page() {
               {agents.map((agent: any) => (
                 <TableRow key={agent._id}>
                   <TableCell>
-                    <Checkbox />
+                    <Checkbox onCheckedChange={()=> handleCheckChangeAgent(agent._id, agent.email)} />
                   </TableCell>
                   <TableCell className="font-medium">{agent.name}</TableCell>
                   <TableCell>{agent.email}</TableCell>
@@ -848,24 +881,23 @@ export default function Page() {
           </div>
           <div>
             <Label>Type Email Subject</Label>
-            <Input type="text" placeholder="Type Email Subject" />
+            <Input value={agentEmailSubject} onChange={(e)=> setAgentEmailSubject(e.target.value)} type="text" placeholder="Type Email Subject" />
           </div>
           <div>
             <Label>Type Email Body</Label>
             <ReactQuill
               theme="snow"
-              // value={formData.body}
-              // onChange={handleBodyChange}
+              value={agentEmailBody}
+              onChange={(value)=> setAgentEmailBody(value)}
               placeholder="Write your email content here..."
               modules={quillModules}
             />
           </div>
         </TabsContent>
       </Tabs>
-      <Button onClick={handleSubmitWorkflow}>Save Workflow</Button>
       <Dialog>
         <DialogTrigger>
-          <Button>{loading ? <Loader className="animate animate-spin" /> : "Preview Workflow"}</Button>
+          <Button>{loading ? <><Loader className="animate animate-spin" /> <p>Saving..</p> </> : "Save Workflow"}</Button>
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
@@ -874,7 +906,16 @@ export default function Page() {
               Review once again the workflow because it <strong>cannot be undone.</strong>
             </DialogDescription>
             <DialogContent>
-              <Button onClick={handleSubmitWorkflow}>Save Workflow</Button>
+              <DialogHeader>
+                <DialogTitle>
+                  Are you sure ?
+                </DialogTitle>
+                <DialogDescription>
+                  This action can't be undone. Make sure to review all selection before continuing.
+                </DialogDescription>
+              </DialogHeader>
+              <Button variant="secondary" onClick={handleSubmitWorkflow}>Preview</Button>
+              <Button onClick={handleSubmitWorkflow}>{loading ? <><Loader className="animate animate-spin" /> <p>Saving..</p> </> : "Save Workflow"}</Button>
             </DialogContent>
           </DialogHeader>
         </DialogContent>

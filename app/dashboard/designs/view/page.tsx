@@ -19,6 +19,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import Link from "next/link"
 
 interface Design {
   _id: string
@@ -72,12 +73,20 @@ export default function Page() {
 
   const handleDeleteDesign = async (designId:string)=>{
     const orgId = typeof window !== "undefined" ? localStorage.getItem("orgId") : null
-    // @ts-ignore
-    const resp = await axios.delete(`${process.env.NEXT_PUBLIC_URL}/api/design`, {orgId:orgId, designId})
+    const resp = await axios.delete(`${process.env.NEXT_PUBLIC_URL}/api/design`, {
+      data:{ orgId:orgId, designId}
+    })
     if(resp.status === 200){
       toast({
         title:"Success",
         description:"Design deleted success"
+      })
+      refetch()
+    }else{
+      toast({
+        title:"Error",
+        description:"Something went wrong while deleting",
+        variant:"destructive"
       })
     }
   }
@@ -132,6 +141,7 @@ export default function Page() {
               <TableHead>Ground Color</TableHead>
               <TableHead>Border Color</TableHead>
               <TableHead>Yarn (%)</TableHead>
+              <TableHead>Image Link</TableHead>
               <TableHead className="text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
@@ -153,6 +163,7 @@ export default function Page() {
                     <Badge variant="secondary">Cotton: {design.cottonyarn}%</Badge>
                   </div>
                 </TableCell>
+                <TableCell><Link href={design.carpetPic} target="_blank" >Image Link</Link></TableCell>
                 <TableCell className="flex items-end justify-end gap-2 text-right">
                   {/* <Button variant="secondary" className="p-2">
                     <Pencil />

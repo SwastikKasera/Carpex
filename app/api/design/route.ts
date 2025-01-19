@@ -4,6 +4,7 @@ import { Design } from "@/db/schema/DesignSchema"
 import { z } from "zod"
 import fileUpload from "@/utils/fileUpload"
 import UpdateStorage from "@/utils/updateStorage"
+import { uploadFileToCloudinary } from "@/utils/uploadToCloudinary"
 
 // Define the Zod schema for input validation
 const designInputSchema = z.object({
@@ -66,17 +67,17 @@ export async function POST(req: NextRequest) {
         { status: 301 }
       )
     }
-
-    try {
-      const data = await fileUpload(carpetPic, carpetPicfilePath)
+    const carpetPicUrl = await uploadFileToCloudinary(carpetPic, carpetPicfilePath)
+    // try {
+    //   const data = await fileUpload(carpetPic, carpetPicfilePath)
       
-    } catch (err: any) {
-      console.log("uploading err", err)
-      return NextResponse.json({
-        msg: "error in uploading carpet pic",
-        err,
-      })
-    }
+    // } catch (err: any) {
+    //   console.log("uploading err", err)
+    //   return NextResponse.json({
+    //     msg: "error in uploading carpet pic",
+    //     err,
+    //   })
+    // }
 
     const renamedCarpetZoomPic = carpetZoomPic.name.split(".").pop()
     const carpetZoomPicfilePath = `${orgId}/${designNo}/carpet_zoomed.${renamedCarpetZoomPic}`
@@ -91,7 +92,7 @@ export async function POST(req: NextRequest) {
           { status: 301 }
         )
       }
-      await fileUpload(carpetZoomPic, carpetZoomPicfilePath)
+      // await fileUpload(carpetZoomPic, carpetZoomPicfilePath)
     } catch (error) {
       return NextResponse.json(
         {
@@ -102,12 +103,13 @@ export async function POST(req: NextRequest) {
         { status: 500 }
       )
     }
+    const carpetZoomPicUrl = await uploadFileToCloudinary(carpetZoomPic, carpetZoomPicfilePath)
 
     await connectDB()
     const newDesign = new Design({
       orgId,
-      carpetPic: carpetPicfilePath,
-      carpetZoomPic: carpetZoomPicfilePath,
+      carpetPic: carpetPicUrl,
+      carpetZoomPic: carpetZoomPicUrl,
       quality,
       designNo,
       groundcolor,
@@ -217,7 +219,7 @@ export async function DELETE(req: NextRequest) {
   try {
     await connectDB()
     // @ts-ignore
-    const deletedData = await Design.findById({orgId, _id:designId})
+    const deletedData = await Design.findOne({orgId, _id:designId})
     deletedData.isDeleted = true
     await deletedData.save()
     return NextResponse.json({

@@ -41,6 +41,10 @@ const EmailSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "Buyer"
     },
+    agentId:{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Agent"
+    },
     workflowId:{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Workflow'

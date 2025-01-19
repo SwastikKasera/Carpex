@@ -20,6 +20,13 @@ const WorkflowSchema = new mongoose.Schema({
     }],
     required: true,
   },
+  agentData: {
+    agentId: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Agent'
+    }],
+    agentEmail: [String]
+  },
   designData:{
     type: [{
       designId: {

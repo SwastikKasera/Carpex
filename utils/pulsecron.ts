@@ -9,6 +9,7 @@ import { InvitationEmail } from "@/db/schema/InvitationEmail";
 import { format } from "date-fns";
 import moment from "moment";
 import { GetGoogleAccessToken } from "./getGoogleAccessToken";
+import { Organization } from "@/db/schema/OrganizationSchema";
 
 const pulsecron = new PulseCron({
   db: { address: process.env.MONGODB_URI as string, collection: "jobs" }
@@ -17,7 +18,7 @@ const pulsecron = new PulseCron({
 pulsecron.define("start-workflow", async (job: any) => {
   const { workflowData, timestamp } = job.attrs.data;
   console.log("workflow started")
-  const { orgId, buyerData, emailTemplateId, designData, pdfTemplateId, designUnit, sendDirectToAgent, addAgentInCc } = workflowData;
+  const { orgId, buyerData, agentData, emailTemplateId, designData, pdfTemplateId, designUnit, sendDirectToAgent, addAgentInCc } = workflowData;
 
   // console.log("DateTime WF", timestamp)
   const format = "DD-MM-YYYY HH:mm";
@@ -30,29 +31,22 @@ pulsecron.define("start-workflow", async (job: any) => {
   // @ts-ignore
   const template = await EmailTemplate.findOne({_id:emailTemplateId, orgId})
   console.log("template", template)
-  try {
-    const pdfRes = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/pdf`, {designData, pdfTemplateId, orgId})
-
-    // console.log("pdfLink", pdfRes.data)
-  } catch (error) {
-    // @ts-ignore
-    console.log("Error generating pdf", error.message)
-  }
-  // console.log("credentials", JSON.stringify(credentials))
+  const pdfLink = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/pdf`, {designData, pdfTemplateId, orgId})
+  
   if(sendDirectToAgent === true){
-    buyerData.map((b: any)=> {
-      b.agentEmail.map(async (am: any)=> {
-        pulsecron.schedule(utcDate, "send-gmail", {
-          to: am,
-          orgId,
-          workflowId: workflowData._id,
-          emailTemplateId,
-          templateBody: template.body,
-          templateSubject: template.subject,
-          agentId: b.agentId,
-          // accessToken: credentials.access_token,
-          // refreshToken: decryptRefreshToken
-        })
+    // @ts-ignore
+    const orgData = await Organization.findById({_id: orgId})
+    agentData.agentEmail.map((email:any, idx:number)=>{
+      pulsecron.schedule(utcDate, "send-gmail-agent", {
+        to: email,
+        orgId,
+        pdfLink,
+        workflowId: workflowData._id,
+        templateBody: template.body,
+        templateSubject: template.subject,
+        agentId: agentData.agentIds[idx],
+        fromName: orgData.orgName,
+        orgEmailToSend: orgData.orgEmail
       })
     })
   }
@@ -64,6 +58,7 @@ pulsecron.define("start-workflow", async (job: any) => {
           pulsecron.schedule(utcDate, "send-gmail", {
             to: bm,
             orgId,
+            pdfLink,
             workflowId: workflowData._id,
             emailTemplateId,
             templateBody: template.body,
@@ -75,6 +70,7 @@ pulsecron.define("start-workflow", async (job: any) => {
           pulsecron.schedule(utcDate, "send-gmail", {
             to: am,
             orgId,
+            pdfLink,
             workflowId: workflowData._id,
             emailTemplateId,
             templateBody: template.body,
@@ -89,8 +85,62 @@ pulsecron.define("start-workflow", async (job: any) => {
   }
 });
 
+pulsecron.define("send-gmail-agent", async (job: any, done: any) => {
+  const { to, orgId, workflowId, pdfLink, templateBody, templateSubject, agentId, orgEmailToSend, myCompanyName } = job.attrs.data;
+  await connectDB();
+  console.log("to agent", to)
+  // return
+  const email = new Email({
+    to,
+    from: "",
+    subject: "",
+    html: "",
+    orgId,
+    agentId,
+    workflowId,
+    emailSent: false
+  });
+  
+  try {
+    await email.save()
+  } catch (error: any) {
+    console.error(`Error saving email: ${error.message}`);
+    return
+  }
+
+  const emailId = email._id.toString();
+  // console.log("emailId", emailId)
+
+  // @ts-ignore
+  await Email.findByIdAndUpdate({_id:emailId},{
+    from: orgEmailToSend, 
+    subject: templateSubject,
+    html: templateBody,
+    emailSent: true
+  })
+  const googleCred = await GetGoogleAccessToken(orgId)
+  
+  try {
+    const addedTrackingInBody = `${templateBody} <p>Please find the attachment of designs here: <a href="${process.env.NEXT_PUBLIC_URL}/api/track/pdf-opened?link=${pdfLink}&emailId=${emailId}"></a>link</p> <img src="${process.env.NEXT_PUBLIC_URL}/api/track/email-seen?emailId=${emailId}" alt="tracking_img" style="display: none;"/>`
+    try {
+      await sendEmailUsingGmail({to, subject:templateSubject, html:addedTrackingInBody, refreshToken: googleCred?.refresh_token!, accessToken: googleCred?.access_token!, fromName:myCompanyName})
+    } catch(error) {
+      console.log("error in sending gmial")
+    }
+    console.log("gmail agent send", to)
+
+  } catch (error: any) {
+    console.error(`Error sending email: ${error.message}`);
+    return done(error);
+  }
+
+  done()
+}, {
+  concurrency: 2
+});
+
 pulsecron.define("send-gmail", async (job: any, done: any) => {
-  const { to, cc, orgId, workflowId, emailTemplateId, templateBody, templateSubject, buyerId } = job.attrs.data;
+  const { to, cc, orgId, pdfLink, workflowId, emailTemplateId, templateBody, templateSubject, buyerId } = job.attrs.data;
   await connectDB();
   console.log("to", to)
   // return
@@ -128,7 +178,7 @@ pulsecron.define("send-gmail", async (job: any, done: any) => {
   const googleCred = await GetGoogleAccessToken(orgId)
   
   try {
-    const addedTrackingInBody = `${replacedBody} <img src="${process.env.NEXT_PUBLIC_URL}/api/track/email-seen?emailId=${emailId}" alt="tracking_img" style="display: none;"/>`
+    const addedTrackingInBody = `${replacedBody} <p>Please find the attachment of designs here: <a href="${process.env.NEXT_PUBLIC_URL}/api/track/pdf-opened?link=${pdfLink}&emailId=${emailId}"></a>link</p><img src="${process.env.NEXT_PUBLIC_URL}/api/track/email-seen?emailId=${emailId}" alt="tracking_img" style="display: none;"/>`
     try {
       await sendEmailUsingGmail({to, subject:replacedSubject, html:addedTrackingInBody, refreshToken: googleCred?.refresh_token!, accessToken: googleCred?.access_token!, cc, fromName:myCompanyName})
     } catch(error) {

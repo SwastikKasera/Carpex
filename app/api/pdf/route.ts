@@ -9,6 +9,7 @@ import { z } from "zod";
 import connectDB from "@/db/connection";
 import mongoose from "mongoose";
 import { bufferFileUpload } from "@/utils/fileUpload";
+import { uploadBufferToCloudinary } from "@/utils/uploadToCloudinary";
 
 // Asynchronous file system write
 const writeFile = promisify(fs.writeFile);
@@ -120,12 +121,12 @@ export async function POST(req: NextRequest) {
     );
     // Create a temporary file path in the 'output' folder
     const fileName = `${orgId}/pdf${Date.now()}.pdf`;
-
-    const uploadedFileData = await bufferFileUpload(pdfBuffer, fileName, orgId, pdfBuffer.length)
+    const result = await uploadBufferToCloudinary(pdfBuffer, fileName)
+    // const uploadedFileData = await bufferFileUpload(pdfBuffer, fileName, orgId, pdfBuffer.length)
     // console.log("uploadedFileData", uploadedFileData);
     
     // Return the link to the generated PDF
-    return NextResponse.json({ link: `/output/${fileName}`, uploadedFileData }, { status: 200 });
+    return NextResponse.json({ link: result.secure_url }, { status: 200 });
   } catch (error:any) {
     console.error("Error generating PDF:", error.message);
     return NextResponse.json(

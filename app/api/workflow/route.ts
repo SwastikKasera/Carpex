@@ -15,6 +15,10 @@ const workflowZod = z.object({
         agentId: z.array(z.string()),
         agentEmail: z.array(z.string())
     })),
+    agentData: z.object({
+        agentIds:z.array(z.string()),
+        agentEmail: z.array(z.string())
+    }),
     designData: z.array(z.object({
         designId: z.string(),
         designPrice: z.number(),
