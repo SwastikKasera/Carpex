@@ -19,15 +19,12 @@ import {
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
-import { NavProjects } from "@/components/nav-projects"
 import { NavUser } from "@/components/nav-user"
-import { TeamSwitcher } from "@/components/team-switcher"
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarRail,
 } from "@/components/ui/sidebar"
 import axios from "axios"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
@@ -246,7 +243,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         }
         {isLoading ? <Skeleton className="h-[48px] rounded-xl" /> : <NavUser user={{name:storageData.orgName, email:storageData.orgEmail, avatar:data.user.avatar}} />}
       </SidebarFooter>
-      <SidebarRail />
     </Sidebar>
   )
 }

@@ -4,7 +4,7 @@ import { AppSidebar } from "@/components/app-sidebar"
 import { ModeToggle } from "@/components/ui/mode-toggle"
 import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
-import { ChevronLeft, ChevronsDown, ChevronsUp, DollarSign, Euro } from "lucide-react"
+import { ChevronLeft, ChevronsDown, ChevronsUp, DollarSign, Euro, HomeIcon } from "lucide-react"
 import { useEffect, useState } from "react"
 import axios from "axios"
 
@@ -79,9 +79,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <AppSidebar />
       <div className="w-full">
         <div className="flex justify-between p-5">
-          <Button onClick={() => router.back()} variant="secondary">
-            <ChevronLeft /> Back
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={()=> router.push("/dashboard")} variant="secondary">
+              <HomeIcon/>
+            </Button>
+            <Button onClick={() => router.back()} variant="secondary">
+              <ChevronLeft /> Back
+            </Button>
+          </div>
           <div className="flex justify-end items-center gap-3">
             <RateWithArrow current={rates.USD} previous={yesterdayRates.USD} currency="USD" />
             <RateWithArrow current={rates.EUR} previous={yesterdayRates.EUR} currency="EUR" />

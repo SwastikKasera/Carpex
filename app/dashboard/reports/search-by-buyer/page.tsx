@@ -275,7 +275,7 @@ export default function BuyerReportPage() {
                         <TableCell>{buyer.email.join(", ")}</TableCell>
                         <TableCell>
                           <DialogTrigger>
-                            <Button variant="ghost" onClick={() => handleBuyerSelect(buyer._id)}>
+                            <Button onClick={() => handleBuyerSelect(buyer._id)}>
                               Select
                             </Button>
                           </DialogTrigger>
