@@ -4,6 +4,7 @@ import * as React from "react"
 import {
   AudioWaveform,
   CalendarFold,
+  ChartNetwork,
   ChartSpline,
   Command,
   GalleryVerticalEnd,
@@ -18,16 +19,20 @@ import {
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
-import { NavProjects } from "@/components/nav-projects"
 import { NavUser } from "@/components/nav-user"
-import { TeamSwitcher } from "@/components/team-switcher"
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarRail,
 } from "@/components/ui/sidebar"
+import axios from "axios"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { Progress } from "./ui/progress"
+import { Card } from "./ui/card"
+import { Label } from "./ui/label"
+import { Skeleton } from "./ui/skeleton"
+import Image from "next/image"
 
 // This is sample data.
 const data = {
@@ -105,7 +110,7 @@ const data = {
       icon: Mail,
       items: [
         {
-          title: "Show All Emails",
+          title: "View Sent Emails",
           url: "/dashboard/emails/view",
         }
       ],
@@ -155,6 +160,21 @@ const data = {
         }
       ],
     },
+    {
+      title: "Reports",
+      url: "#",
+      icon: ChartNetwork,
+      items: [
+        {
+          title: "Search by Buyers",
+          url: "/dashboard/reports/search-by-buyer",
+        },
+        {
+          title: "Search By Design",
+          url: "/dashboard/reports/search-by-design",
+        }
+      ],
+    },
   ],
   projects: [
     {
@@ -176,19 +196,53 @@ const data = {
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const fetchOrg = async ()=>{
+    const orgId = typeof window !== "undefined" ? localStorage.getItem("orgId") : null
+    const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/storage`, {
+      params: {orgId}
+    })
+    if(resp.status === 200){
+      return resp.data.orgData
+    }
+  }
+  const useStorageData = () => {
+    const queryClient = useQueryClient();
+  
+    // Check if cached data exists
+    const cachedData = queryClient.getQueryData(['storage']);
+  
+    return useQuery({
+      queryKey: ['storage'],
+      queryFn: fetchOrg,
+      initialData: cachedData, // Use cached data if available
+      staleTime: 30 * 60 * 1000, // Keep data fresh for 1 hour
+    });
+  };
+  const {data:storageData, isLoading, isError}:{data:any, isLoading:boolean, isError:boolean} = useStorageData()
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} />
+        {/* <TeamSwitcher teams={data.teams} /> */}
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        {isLoading ? <Skeleton className="h-[100px] rounded-xl" /> : 
+        <Card className="p-3 bg-chart-2/20">
+        <div className="space-y-4">
+          <p>Storage {Number((storageData.usedStorage / storageData.totalStorage) * 100).toFixed(2)}% Used</p>
+          <Progress value={Number((storageData.usedStorage / storageData.totalStorage) * 100)} className="h-2 w-full" />
+          <div className="flex justify-between text-sm text-muted-foreground">
+            <Label>{(storageData.usedStorage / (1000**3)).toFixed(2)} GB used</Label>
+            <Label>{(storageData.totalStorage / (1000**3)).toFixed(2)} GB total</Label>
+          </div>
+        </div>
+        </Card>
+        }
+        {isLoading ? <Skeleton className="h-[48px] rounded-xl" /> : <NavUser user={{name:storageData.orgName, email:storageData.orgEmail, avatar:data.user.avatar}} />}
       </SidebarFooter>
-      <SidebarRail />
     </Sidebar>
   )
 }

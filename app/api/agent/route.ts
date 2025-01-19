@@ -58,15 +58,16 @@ export async function GET(req: NextRequest) {
     try {
         await connectDB();
 
+        const orgId = req.nextUrl.searchParams.get('orgId');
         const agentId = req.nextUrl.searchParams.get('agentId');
-        if (!agentId) {
+        if (!orgId || !agentId) {
             return NextResponse.json({
                 success: false,
-                msg: "Agent ID is required",
+                msg: "OrgId & Agent ID is required",
             }, { status: 400 });
         }
         //@ts-ignore
-        const agent = await Agents.findOne({ _id: agentId }).exec();
+        const agent = await Agents.findOne({ orgId, _id: agentId, isDeleted:false }).exec();
 
         if (!agent) {
             return NextResponse.json({
@@ -78,7 +79,7 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({
             success: true,
             msg: "Agent found",
-            data: agent,
+            agent,
         }, { status: 200 });
 
     } catch (error) {
@@ -116,21 +117,21 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
     const body = await req.json();
-    const { agentId } = body as any;
+    const { orgId, agentId } = body as any;
 
-    if (!agentId) {
-        return NextResponse.json({ error: "Agent ID is required" }, { status: 400 });
+    if (!agentId || !orgId) {
+        return NextResponse.json({ error: "orgId & Agent ID is required" }, { status: 400 });
     }
 
     try {
         await connectDB();
         //@ts-ignore
-        const result = await Agents.findByIdAndDelete(agentId);
-
+        const result = await Agents.findById({_id: agentId, orgId});
         if (!result) {
             return NextResponse.json({ msg: "Agent not found" }, { status: 404 });
         }
-
+        result.isDeleted = true
+        await result.save()
         return NextResponse.json({ msg: "Agent deleted successfully" }, { status: 200 });
     } catch (error) {
         return NextResponse.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 500 });

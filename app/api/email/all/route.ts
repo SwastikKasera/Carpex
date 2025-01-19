@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
     const pdfDownloaded = req.nextUrl.searchParams.get("pdfDownloaded");
     const search = req.nextUrl.searchParams.get("search");
     const page = parseInt(req.nextUrl.searchParams.get("page") || "1", 10);
-    const limit = parseInt(req.nextUrl.searchParams.get("limit") || "10", 10);
+    const limit = parseInt(req.nextUrl.searchParams.get("limit") || "20", 20);
 
     // Ensure orgId is provided
     if (!orgId) {
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
     await connectDB();
 
     // Build the query object
-    const query = { orgId };
+    const query = { orgId, isDeleted:false };
 
     if (to) query.to = { $in: to.split(",") };
     if (from) query.from = from;
@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
 
     // Fetch emails with filters, search, and pagination
     // @ts-ignore
-    const emails = await Email.find(query).skip(skip).limit(limit);
+    const emails = await Email.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit);
 
     // Count total documents for pagination metadata
     const total = await Email.countDocuments(query);

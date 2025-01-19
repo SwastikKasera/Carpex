@@ -13,9 +13,11 @@ import { Badge } from "@/components/ui/badge";
 
 export default function Page() {
   const [agentDetails, setAgentDetails] = useState([]);
+  const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
   const [formData, setFormData] = useState({
-    orgId: "6748b23a924072f609f97197",
+    orgId,
     companyName: "",
+    contactPerson:"",
     email: [],
     phone: "",
     country: "",
@@ -94,7 +96,6 @@ export default function Page() {
   }, []);
 
   const handleSubmitForm = async () => {
-    const token = Cookies.get("token");
     try {
       setLoading(true);
       const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/buyer`, formData);
@@ -107,6 +108,16 @@ export default function Page() {
       });
     } finally {
       setLoading(false);
+      setFormData({
+        orgId,
+        companyName: "",
+        contactPerson:"",
+        email: [],
+        phone: "",
+        country: "",
+        address: "",
+        agentIds: [],
+      })
     }
   };
 

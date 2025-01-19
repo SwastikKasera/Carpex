@@ -41,6 +41,10 @@ const EmailSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "Buyer"
     },
+    agentId:{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Agent"
+    },
     workflowId:{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Workflow'
@@ -52,6 +56,11 @@ const EmailSchema = new mongoose.Schema({
     followUpEmailId:{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Email'
+    },
+    isDeleted: {
+        type: Boolean,
+        required:true,
+        default:false
     }
 }, {
     timestamps: true

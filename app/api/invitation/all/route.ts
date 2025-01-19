@@ -13,7 +13,7 @@ export async function GET(req: NextRequest){
     try {
         await connectDB()
         // @ts-ignore
-        const invitations = await Invitation.find({orgId})
+        const invitations = await Invitation.find({orgId, isDeleted:false})
         if(invitations){
             return NextResponse.json({
                 msg: "Invitations fetched successfully",

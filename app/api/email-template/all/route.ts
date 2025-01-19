@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
 
   try {
     // Construct the query
-    const query = { orgId }
+    const query = { orgId, isDeleted:false }
 
     if (typeFilter) {
       const types = typeFilter.split(",")

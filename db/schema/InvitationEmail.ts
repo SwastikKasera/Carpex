@@ -34,6 +34,11 @@ const InvitationEmailSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Organization',
         required: true
+    },
+    isDeleted: {
+        type: Boolean,
+        required:true,
+        default:false
     }
 }, {
     timestamps: true

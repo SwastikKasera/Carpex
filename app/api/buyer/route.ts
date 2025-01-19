@@ -20,15 +20,19 @@ interface Buyer extends z.infer<typeof BuyerSchema> {}
 
 export async function GET(req: NextRequest) {
     try {
-        await connectDB();
-        const body = await req.json();
-        const { buyerId, orgId } = body as any;
+        const buyerId = req.nextUrl.searchParams.get("buyerId")
+        const orgId = req.nextUrl.searchParams.get("orgId")
+
         if(!buyerId || !orgId){
             return NextResponse.json({error: "Buyer ID and Organization ID are required"}, {status: 400});
         }
+        await connectDB();
         //@ts-ignore
-        const buyers = await Buyers.find({_id: buyerId, orgId: orgId});
-        return NextResponse.json(buyers, { status: 200 });
+        const buyer = await Buyers.findOne({_id: buyerId, orgId: orgId});
+        return NextResponse.json({
+            msg:"Buyer find success",
+            buyer
+        }, {status:200})
     } catch (error: any) {
         return NextResponse.json(
             {
@@ -90,10 +94,9 @@ export async function PUT(req: NextRequest) {
             return NextResponse.json({ error: "Validation Error", details: parsedBody.error.errors }, { status: 400 });
         }
 
-        const { _id, ...updateData } = parsedBody.data;
         await connectDB();
         //@ts-ignore
-        const updatedBuyer = await Buyers.findByIdAndUpdate(_id, updateData, { new: true });
+        const updatedBuyer = await Buyers.findOneAndUpdate({_id: parsedBody.data._id, orgId: parsedBody.data.orgId}, parsedBody.data, {new: true});
 
         if (!updatedBuyer) {
             return NextResponse.json({ error: "Buyer not found" }, { status: 404 });

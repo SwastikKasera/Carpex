@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     await connectDB();
 
     // Build query object based on filters
-    const query: any = { orgId };
+    const query: any = { orgId, isDeleted:false };
 
     // Add search term filter if provided
     if (searchTerm) {

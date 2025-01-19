@@ -29,6 +29,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { useRouter } from "next/navigation"
 
 export function NavUser({
   user,
@@ -40,7 +41,24 @@ export function NavUser({
   }
 }) {
   const { isMobile } = useSidebar()
-
+  const router = useRouter()
+  const handleLogout = async () => {
+    try {
+        localStorage.removeItem("orgId");
+        
+        // Call the logout endpoint
+        await fetch('/api/user/logout', {
+            method: 'POST',
+            credentials: 'include' // Important for cookie handling
+        });
+        
+        // Navigate to login page
+        router.push("/login");
+        router.refresh();
+    } catch (error) {
+        console.error('Logout failed:', error);
+    }
+  };
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -88,21 +106,13 @@ export function NavUser({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={()=> router.push("/dashboard/account")}>
                 <BadgeCheck />
                 Account
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <CreditCard />
-                Billing
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Bell />
-                Notifications
-              </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={handleLogout}>
               <LogOut />
               Log out
             </DropdownMenuItem>

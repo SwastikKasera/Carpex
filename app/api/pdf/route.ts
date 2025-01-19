@@ -1,4 +1,4 @@
-import { DocumentProps, renderToStream } from "@react-pdf/renderer";
+import { DocumentProps, renderToStream, renderToBuffer } from "@react-pdf/renderer";
 import fs from "fs";
 import path from "path";
 import { promisify } from "util";
@@ -8,6 +8,8 @@ import { Design } from "@/db/schema/DesignSchema";
 import { z } from "zod";
 import connectDB from "@/db/connection";
 import mongoose from "mongoose";
+import { bufferFileUpload } from "@/utils/fileUpload";
+import { uploadBufferToCloudinary } from "@/utils/uploadToCloudinary";
 
 // Asynchronous file system write
 const writeFile = promisify(fs.writeFile);
@@ -114,29 +116,19 @@ export async function POST(req: NextRequest) {
       throw new Error("SelectedTemplate is not a valid React component");
     }
 
-    // console.log("parsed data", parsedDesignData.data);
-    // Generate PDF stream using @react-pdf/renderer
-    const pdfStream = await renderToStream(
+    const pdfBuffer = await renderToBuffer(
       React.createElement<TemplateProps>(SelectedTemplate, { templateData: parsedDesignData.data })
     );
-
     // Create a temporary file path in the 'output' folder
-    const fileName = `pdf-${Date.now()}.pdf`;
-    const filePath = path.join(process.cwd(), "output", fileName);
-
-    // Save PDF stream to a file
-    const writeStream = fs.createWriteStream(filePath);
-    pdfStream.pipe(writeStream);
-
-    await new Promise((resolve, reject) => {
-      writeStream.on("finish", resolve);
-      writeStream.on("error", reject);
-    });
-
+    const fileName = `${orgId}/pdf${Date.now()}.pdf`;
+    const result = await uploadBufferToCloudinary(pdfBuffer, fileName)
+    // const uploadedFileData = await bufferFileUpload(pdfBuffer, fileName, orgId, pdfBuffer.length)
+    // console.log("uploadedFileData", uploadedFileData);
+    
     // Return the link to the generated PDF
-    return NextResponse.json({ link: `/output/${fileName}` }, { status: 200 });
-  } catch (error) {
-    console.error("Error generating PDF:", error);
+    return NextResponse.json({ link: result.secure_url }, { status: 200 });
+  } catch (error:any) {
+    console.error("Error generating PDF:", error.message);
     return NextResponse.json(
       { error: "Failed to generate PDF" },
       { status: 500 }

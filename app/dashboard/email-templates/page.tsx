@@ -22,18 +22,20 @@ const quillModules = {
     [{ script: "sub" }, { script: "super" }], // Subscript / superscript
     [{ list: "ordered" }, { list: "bullet" }], // Lists
     [{ align: [] }], // Alignment
-    ["link", "image"], // Links and images
+    ["link"], // Links and images
+    [{ size: ["small", "medium", "large", "huge"] }],
     ["clean"], // Remove formatting
   ],
 }
 
 export default function Page() {
+  const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
   const [formData, setFormData] = useState({
     name: "",
     subject: "",
     body: "",
     type: "",
-    orgId: "6748b23a924072f609f97197",
+    orgId,
   })
 
   const { toast } = useToast()
@@ -71,6 +73,7 @@ export default function Page() {
   }
 
   const handleSubmit = async () => {
+    const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
     if (!formData.name || !formData.subject || !formData.body || !formData.type) {
       toast({
         title: "Validation Error",
@@ -91,7 +94,7 @@ export default function Page() {
         subject: "",
         body: "",
         type: "",
-        orgId: "6748b23a924072f609f97197",
+        orgId,
       })
     } catch (error) {
       toast({
@@ -138,7 +141,7 @@ export default function Page() {
 
         <Card className="p-4">
           <h2 className="mb-2 text-lg font-medium">Available Variables</h2>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-sm">
             Use these variables in the email body and subject. They will be replaced dynamically when sending emails.
           </p>
           <ul className="mt-2 flex items-start justify-start gap-3">
@@ -157,7 +160,7 @@ export default function Page() {
             name="subject"
             value={formData.subject}
             onChange={handleInputChange}
-            placeholder="Enter email subject"
+            placeholder="Enter subject"
           />
         </div>
 

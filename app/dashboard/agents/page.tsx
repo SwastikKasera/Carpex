@@ -12,8 +12,9 @@ import { useRouter } from "next/navigation"
 
 export default function Page() {
   const [buyerDetails, setBuyerDetails] = useState([])
+  
   const [formData, setFormData] = useState({
-    orgId: "6748b23a924072f609f97197",
+    orgId: "",
     name: "",
     email: "",
     phone: "",
@@ -36,12 +37,13 @@ export default function Page() {
     console.log(formData)
   }
   useEffect(() => {
+    const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
     const fetchBuyers = async () => {
       try {
         setPageLoading(true)
         const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/buyer/all`, {
           params: {
-            orgId: formData.orgId,
+            orgId,
           },
         })
         if (resp.status === 200) {
@@ -67,26 +69,34 @@ export default function Page() {
   }, [])
 
   const handleSubmitForm = async () => {
-    const token = Cookies.get("token")
+    const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
     try {
       setLoading(true)
-      const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/agent`, formData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
+      const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/agent`, {...formData, orgId:orgId})
       if (resp.status === 200) {
         toast({
-          title: resp.data.message,
+          title: resp.data.msg,
         })
       } else {
         toast({
-          title: resp.data.message,
+          title: resp.data.msg,
         })
       }
     } catch (error) {
       toast({
         title: "Server error in creating agent",
+      })
+    } finally {
+      setLoading(false)
+      setFormData({
+        orgId: "",
+        name: "",
+        email: "",
+        phone: "",
+        state: "",
+        district: "",
+        address: "",
+        buyerIds: [],
       })
     }
   }
@@ -152,7 +162,7 @@ export default function Page() {
               }
             />
           </div>
-          <div className="flex justify-end items-end col-span-3">{loading ? <Button className="w-20" disabled={loading}><Loader/> Saving</Button> : <Button className="w-20" onClick={handleSubmitForm}>Save</Button>}</div>
+          <div className="flex justify-end items-end col-span-3">{loading ? <Button className="w-20" disabled={loading}><Loader className="animate animate-spin"/> Saving</Button> : <Button className="w-20" onClick={handleSubmitForm}>Save</Button>}</div>
         </div>
       </>
     )

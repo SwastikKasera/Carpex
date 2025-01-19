@@ -56,7 +56,12 @@ const DesignSchema = new Schema({
   orgId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Organization'
-}
+  },
+  isDeleted: {
+    type: Boolean,
+    required:true,
+    default:false
+  }
 }, {
   timestamps: true
 });

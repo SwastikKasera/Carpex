@@ -95,12 +95,12 @@ const styles = StyleSheet.create({
 const Template1 = ({ templateData }) => (
   <Document>
     {templateData.map((designData, index)=>(
-      <Page size={[908, 642]} rotate={90} style={styles.page}>
+      <Page key={index} size={[908, 642]} rotate={90} style={styles.page}>
       <View style={styles.businessContact}>
         <Text>Email: {templateData.companyEmail || "email not found"}</Text>
         <Text>{templateData.companyName || "name not found"}</Text>
       </View>
-      <Image src={designData.carpetPic} style={styles.mainImg} />
+      <Image src={"https://media.istockphoto.com/id/1301012594/photo/old-red-persian-carpet-texture-abstract-ornament.jpg?s=612x612&w=0&k=20&c=vsfh_v8Q5IpsHbC5AXUTCf_XFV5MYjx9Onjbq7BQAN4=" || designData.carpetPic} style={styles.mainImg} />
       <Text style={styles.mainHeading}>Description</Text>
       <View style={styles.mainContainer}>
         <View style={styles.container}>
@@ -145,7 +145,7 @@ const Template1 = ({ templateData }) => (
         </View>
       </View>
       <View style={styles.zoomDiv}>
-        <Image src={designData.carpetZoomPic} style={styles.zoomImg} />
+        <Image src={"https://media.istockphoto.com/id/1301012594/photo/old-red-persian-carpet-texture-abstract-ornament.jpg?s=612x612&w=0&k=20&c=vsfh_v8Q5IpsHbC5AXUTCf_XFV5MYjx9Onjbq7BQAN4=" || designData.carpetZoomPic} style={styles.zoomImg} />
       </View>
     </Page>
     ))}

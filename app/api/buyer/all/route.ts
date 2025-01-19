@@ -12,7 +12,7 @@ export async function GET (req: NextRequest){
     try {
         // @ts-ignore
         await connectDB()
-        const query: any = { orgId };
+        const query: any = { orgId, isDeleted:false };
 
         if (searchTerm) {
             query.$or = [

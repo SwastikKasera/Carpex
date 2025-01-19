@@ -12,13 +12,20 @@ const WorkflowSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Buyer'
       },
-      agentId: {
+      agentId: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Agent'
-      },
+      }],
       agentEmail: [String]
     }],
     required: true,
+  },
+  agentData: {
+    agentId: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Agent'
+    }],
+    agentEmail: [String]
   },
   designData:{
     type: [{
@@ -67,6 +74,11 @@ const WorkflowSchema = new mongoose.Schema({
     ref: 'Organization',
     required: true,
   },
+  isDeleted: {
+    type: Boolean,
+    required:true,
+    default:false
+}
 }, { timestamps: true });
 
 export const Workflow = mongoose.models.Workflow || mongoose.model('Workflow', WorkflowSchema);

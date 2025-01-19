@@ -12,6 +12,7 @@ import { Separator } from "@/components/ui/separator"
 
 export default function Page() {
   const router = useRouter()
+  const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
   const [invitations, setInvitations] = useState([])
   const [pageLoading, setPageLoading] = useState(true)
   useEffect(() => {
@@ -19,7 +20,7 @@ export default function Page() {
       try {
         const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/invitation/all`, {
           params: {
-            orgId: "6748b23a924072f609f97197",
+            orgId,
           },
         })
         console.log(resp.data.invitations)

@@ -4,7 +4,12 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
     const emailObjectId = request.nextUrl.searchParams.get("emailId")
-
+    const pdfLink = request.nextUrl.searchParams.get("link")
+    if(!pdfLink){
+        return NextResponse.json({
+            msg:"Link not found"
+        })
+    }
     try {
         await connectDB()
         // @ts-ignore
@@ -14,7 +19,7 @@ export async function GET(request: NextRequest) {
         }
         email.pdfSeen = true
         await email.save()
-        return NextResponse.json({msg: "Pdf seen", success: true}, {status: 200})
+        return NextResponse.redirect(pdfLink)
     } catch (error) {
         return NextResponse.json({msg: "Error updating email", success: false}, {status: 500})
     }
