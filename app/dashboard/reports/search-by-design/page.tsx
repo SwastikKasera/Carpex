@@ -17,7 +17,7 @@ import * as XLSX from "xlsx"
 import moment from "moment-timezone"
 import { Badge } from "@/components/ui/badge"
 
-export default function BuyerReportPage() {
+export default function Page() {
   const [searchText, setSearchText] = useState("")
   const [selectedDesign, setSelectedDesign] = useState({ designId: null, designNo: null });
   const [dates, setDates] = useState({ startDate: new Date(), endDate: new Date() })
@@ -43,6 +43,19 @@ export default function BuyerReportPage() {
     queryFn: fetchDesigns,
     queryKey: ["designs"],
   })
+
+  const filteredDesigns = useMemo(() => {
+    if (!designs) return []
+    
+    const searchLower = searchText.toLowerCase()
+    return designs.filter((design: any) => 
+      // Search across multiple fields
+      design.designNo?.toLowerCase().includes(searchLower) ||
+      design.quality?.toLowerCase().includes(searchLower) ||
+      design.carpetshape?.toLowerCase().includes(searchLower) ||
+      `${design.carpetsize.width} X ${design.carpetsize.height}`.toLowerCase().includes(searchLower)
+    )
+  }, [designs, searchText])
 
   const handleDesignSelect = (designId:string, designNo:string) => {
     // @ts-ignore
@@ -268,7 +281,7 @@ export default function BuyerReportPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {designs.map((design: any) => (
+                    {filteredDesigns.map((design: any) => (
                       <TableRow key={design._id}>
                         <TableCell>{design.designNo}</TableCell>
                         <TableCell className="capitalize">{design.quality}</TableCell>

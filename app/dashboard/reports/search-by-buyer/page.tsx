@@ -43,6 +43,17 @@ export default function BuyerReportPage() {
     queryKey: ["buyers"],
   })
 
+  // Filter buyers based on search text
+  const filteredBuyers = useMemo(() => {
+    if (!buyers) return []
+    const searchLower = searchText.toLowerCase()
+    return buyers.filter(
+      (buyer: any) =>
+        buyer.companyName.toLowerCase().includes(searchLower) ||
+        buyer.email.some((email: string) => email.toLowerCase().includes(searchLower))
+    )
+  }, [buyers, searchText])
+
   const handleBuyerSelect = useCallback((buyerId: string) => {
     setSelectedBuyerId(buyerId)
   }, [])
@@ -89,16 +100,16 @@ export default function BuyerReportPage() {
     }
   }
 
-  function exportCSV(data:any) {
+  function exportCSV(data: any) {
     if (!data || !data.workflows || data.workflows.length === 0) {
       toast({
-        title:"Export Error",
-        description:"No data found to export CSV",
-        variant:"destructive"
+        title: "Export Error",
+        description: "No data found to export CSV",
+        variant: "destructive",
       })
-      return;
+      return
     }
-  
+
     const headers = [
       "Workflow Name",
       "Buyer Company Name",
@@ -112,12 +123,12 @@ export default function BuyerReportPage() {
       "Size (W x H)",
       "Price",
       "Currency",
-      "Unit"
-    ];
-  
-    const rows = data.workflows.flatMap((workflow:any) => {
-      return workflow.designData.map((design:any) => {
-        const buyer = workflow.buyerData[0]?.buyerId || {};
+      "Unit",
+    ]
+
+    const rows = data.workflows.flatMap((workflow: any) => {
+      return workflow.designData.map((design: any) => {
+        const buyer = workflow.buyerData[0]?.buyerId || {}
         return [
           workflow.name || "", // Workflow Name
           buyer.companyName || "", // Buyer Company Name
@@ -131,37 +142,34 @@ export default function BuyerReportPage() {
           `${design.designId.carpetsize.width} X ${design.designId.carpetsize.height}` || "", // Size (W x H)
           design.designPrice || "", // Price
           design.designPriceCurrency || "", // Currency
-          design.designUnit || "" // Unit
-        ];
-      });
-    });
-  
-    const csvContent = [headers, ...rows]
-      .map((row) => row.map((value:any) => `"${value}"`).join(","))
-      .join("\n");
-  
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  
+          design.designUnit || "", // Unit
+        ]
+      })
+    })
+
+    const csvContent = [headers, ...rows].map((row) => row.map((value: any) => `"${value}"`).join(",")).join("\n")
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
+
     // Create an invisible link to download the CSV file
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "Buyer_Report.csv";
-  
+    const link = document.createElement("a")
+    link.href = URL.createObjectURL(blob)
+    link.download = "Buyer_Report.csv"
+
     // Trigger the download by programmatically clicking the link
-    link.click();
+    link.click()
   }
 
-  
-  function exportExcel(data:any) {
+  function exportExcel(data: any) {
     if (!data || !data.workflows || data.workflows.length === 0) {
       toast({
-        title:"Export Error",
-        description:"No data found to export XLSX",
-        variant:"destructive"
+        title: "Export Error",
+        description: "No data found to export XLSX",
+        variant: "destructive",
       })
-      return;
+      return
     }
-  
+
     const headers = [
       "Date", // Replaced "Workflow Name" with "Date"
       "Buyer Company Name",
@@ -175,18 +183,18 @@ export default function BuyerReportPage() {
       "Size (W x H)",
       "Price",
       "Currency",
-      "Unit"
-    ];
-  
-    const rows = data.workflows.flatMap((workflow:any) => {
-      return workflow.designData.map((design:any) => {
-        const buyer = workflow.buyerData[0]?.buyerId || {};
-  
+      "Unit",
+    ]
+
+    const rows = data.workflows.flatMap((workflow: any) => {
+      return workflow.designData.map((design: any) => {
+        const buyer = workflow.buyerData[0]?.buyerId || {}
+
         // Convert workflow.createdAt to IST using moment.js
         const formattedDate = moment(workflow.createdAt)
-          .tz("Asia/Kolkata")  // Convert to IST
-          .format("DD-MMMM-YYYY HH:mm");  // Format it as desired
-  
+          .tz("Asia/Kolkata") // Convert to IST
+          .format("DD-MMMM-YYYY HH:mm") // Format it as desired
+
         return [
           formattedDate || "", // Date (converted to IST)
           buyer.companyName || "", // Buyer Company Name
@@ -200,39 +208,37 @@ export default function BuyerReportPage() {
           `${design.designId.carpetsize.width} X ${design.designId.carpetsize.height}` || "", // Size (W x H)
           design.designPrice || "", // Price
           design.designPriceCurrency || "", // Currency
-          design.designUnit || "" // Unit
-        ];
-      });
-    });
-  
-    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-  
+          design.designUnit || "", // Unit
+        ]
+      })
+    })
+
+    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows])
+
     // Auto-size columns based on content length
     const colWidth = headers.map((header, colIndex) => {
-      let maxLength = header.length; // Start with the header length
-  
-      // Check each row's value length for this column
-      rows.forEach((row:any) => {
-        const cell = row[colIndex];
-        if (cell && cell.length > maxLength) {
-          maxLength = cell.length;
-        }
-      });
-  
-      return { wch: maxLength }; // Adjust column width (wch: character width)
-    });
-  
-    // Apply column widths to worksheet
-    worksheet['!cols'] = colWidth;
-  
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Buyer Report");
-  
-    // Generate and download the Excel file
-    XLSX.writeFile(workbook, "Buyer_Report.xlsx");
-  }  
+      let maxLength = header.length // Start with the header length
 
-  
+      // Check each row's value length for this column
+      rows.forEach((row: any) => {
+        const cell = row[colIndex]
+        if (cell && cell.length > maxLength) {
+          maxLength = cell.length
+        }
+      })
+
+      return { wch: maxLength } // Adjust column width (wch: character width)
+    })
+
+    // Apply column widths to worksheet
+    worksheet["!cols"] = colWidth
+
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Buyer Report")
+
+    // Generate and download the Excel file
+    XLSX.writeFile(workbook, "Buyer_Report.xlsx")
+  }
 
   if (isLoading) {
     return (
@@ -247,7 +253,9 @@ export default function BuyerReportPage() {
       <div className="flex items-center gap-4">
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline">{selectedBuyerId ? buyers.find((b: any) => b._id === selectedBuyerId)?.companyName : "Select Buyer"}</Button>
+            <Button variant="outline">
+              {selectedBuyerId ? buyers.find((b: any) => b._id === selectedBuyerId)?.companyName : "Select Buyer"}
+            </Button>
           </DialogTrigger>
           <DialogContent className="max-w-3xl">
             <DialogHeader>
@@ -255,7 +263,7 @@ export default function BuyerReportPage() {
             </DialogHeader>
             <div className="space-y-4">
               <Input
-                placeholder="Search buyers..."
+                placeholder="Search by company name or email..."
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
               />
@@ -269,15 +277,13 @@ export default function BuyerReportPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {buyers.map((buyer: any) => (
+                    {filteredBuyers.map((buyer: any) => (
                       <TableRow key={buyer._id}>
                         <TableCell>{buyer.companyName}</TableCell>
                         <TableCell>{buyer.email.join(", ")}</TableCell>
                         <TableCell>
                           <DialogTrigger>
-                            <Button onClick={() => handleBuyerSelect(buyer._id)}>
-                              Select
-                            </Button>
+                            <Button onClick={() => handleBuyerSelect(buyer._id)}>Select</Button>
                           </DialogTrigger>
                         </TableCell>
                       </TableRow>
@@ -294,7 +300,9 @@ export default function BuyerReportPage() {
         <Button onClick={handleSearch} disabled={searchLoading}>
           {searchLoading ? <Loader className="animate animate-spin" /> : "Search"}
         </Button>
-        <Button disabled={data === null} onClick={() => exportExcel(data)}>Export XLSX</Button>
+        <Button disabled={data === null} onClick={() => exportExcel(data)}>
+          Export XLSX
+        </Button>
       </div>
 
       {/* @ts-ignore */}
@@ -320,33 +328,33 @@ export default function BuyerReportPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-              {workflow.designData.map((design: any) => {
-                if (!design.designId) return null;
+                {workflow.designData.map((design: any) => {
+                  if (!design.designId) return null
 
-                return (
-                  <TableRow key={design._id}>
-                    <TableCell>{design.designId.designNo || "N/A"}</TableCell>
-                    <TableCell className="capitalize">{design.designId.quality || "N/A"}</TableCell>
-                    <TableCell className="capitalize">{design.designId.groundcolor || "N/A"}</TableCell>
-                    <TableCell className="capitalize">{design.designId.bordercolor || "N/A"}</TableCell>
-                    <TableCell className="capitalize">{design.designId.carpetshape || "N/A"}</TableCell>
-                    <TableCell>
-                      {design.designId.carpetsize.width || 0} X {design.designId.carpetsize.height || 0}
-                    </TableCell>
-                    <TableCell>
-                      {design.designPriceCurrency || "N/A"} {design.designPrice || 0} / {design.designUnit || "N/A"}
-                      <sup>2</sup>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
+                  return (
+                    <TableRow key={design._id}>
+                      <TableCell>{design.designId.designNo || "N/A"}</TableCell>
+                      <TableCell className="capitalize">{design.designId.quality || "N/A"}</TableCell>
+                      <TableCell className="capitalize">{design.designId.groundcolor || "N/A"}</TableCell>
+                      <TableCell className="capitalize">{design.designId.bordercolor || "N/A"}</TableCell>
+                      <TableCell className="capitalize">{design.designId.carpetshape || "N/A"}</TableCell>
+                      <TableCell>
+                        {design.designId.carpetsize.width || 0} X {design.designId.carpetsize.height || 0}
+                      </TableCell>
+                      <TableCell>
+                        {design.designPriceCurrency || "N/A"} {design.designPrice || 0} / {design.designUnit || "N/A"}
+                        <sup>2</sup>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
               </TableBody>
             </Table>
           </CardContent>
         </Card>
       ))}
       {data === null && (
-        <div className="flex h-screen items-center justify-center flex-col gap-4">
+        <div className="flex h-screen flex-col items-center justify-center gap-4">
           <FileText className="h-16 w-16 text-muted-foreground" />
           <h2 className="text-xl font-semibold">No Data Found</h2>
           <p className="text-muted-foreground">Try another date range or buyer to get report</p>
