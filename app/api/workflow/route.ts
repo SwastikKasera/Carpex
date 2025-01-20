@@ -5,6 +5,7 @@ import { z } from "zod";
 import { initializePulseCron } from "@/utils/pulsecron";
 import { add } from "date-fns";
 import moment from "moment";
+import axios from "axios";
 
 const workflowZod = z.object({
     orgId: z.string(),
@@ -14,11 +15,11 @@ const workflowZod = z.object({
         buyerId: z.string(),
         agentId: z.array(z.string()),
         agentEmail: z.array(z.string())
-    })),
+    })).optional(),
     agentData: z.object({
         agentIds:z.array(z.string()),
         agentEmail: z.array(z.string())
-    }),
+    }).optional(),
     designData: z.array(z.object({
         designId: z.string(),
         designPrice: z.number(),
@@ -86,12 +87,30 @@ export async function POST(request: NextRequest) {
     if (!parsedBody.success) {
         return NextResponse.json({ msg: "Invalid request body", success: false, error: parsedBody.error }, { status: 400 });
     }
+    let pdfLink
+    try {
+        const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/pdf`, {
+            designData: parsedBody.data.designData,
+            pdfTemplateId: parsedBody.data.pdfTemplateId,
+            orgId: parsedBody.data.orgId,
+        });
+        if(resp.status === 200){
+            pdfLink = resp.data.link
+        }
+    } catch (error:any) {
+        console.log("========errr", error.message);
+        
+        return NextResponse.json({
+            msg:"Error in creating design PDF",
+            error: error.message
+        }, {status: 500})
+    }
     const saveData = new Workflow(parsedBody.data);
     await saveData.save();
     // console.log("saveData", saveData)
     const pulsecron = await initializePulseCron();
     const dateTime = `${parsedBody.data.scheduleDate} ${parsedBody.data.scheduleTime}`
-    await pulsecron.schedule("now", "start-workflow", { workflowData: saveData, timestamp: parsedBody.data.scheduleTime });
+    await pulsecron.schedule("now", "start-workflow", { workflowData: saveData, timestamp: parsedBody.data.scheduleTime, pdfLink });
 
     console.log("localDateTime", dateTime)
     const format = "DD-MM-YYYY HH:mm";

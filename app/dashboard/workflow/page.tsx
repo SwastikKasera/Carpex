@@ -341,12 +341,12 @@ export default function Page() {
   }
   const handleTabChange = (value: string) => {
     if (value === "buyer") {
-      setSendDirectToAgent(false)
+      setSendDirectToAgent(true)
       setDirectAgentData({ agentId: [], agentEmail: [] })
       setAgentEmailSubject("")
       setAgentEmailBody("")
     } else {
-      setSendDirectToAgent(true)
+      setSendDirectToAgent(false)
       setBuyerData(new Map())
       setAgentData(new Map())
     }
@@ -388,8 +388,13 @@ export default function Page() {
       const payload = {
         orgId, // Your organization ID
         name: workflowName,
-        buyerData: sendDirectToAgent ? [] : formatBuyerData(buyerData, agentData),
-        agentData: sendDirectToAgent ? directAgentData : {},
+        buyerData: sendDirectToAgent ? [{
+          buyerEmail:[],
+          buyerId:"",
+          agentId: [],
+          agentEmail: []
+        }] : formatBuyerData(buyerData, agentData),
+        agentData: sendDirectToAgent ? directAgentData : { agentIds: [], agentEmail: []},
         designData: formatDesignData(designPrices),
         pdfTemplateId: "1", // Default template ID
         addAgentInCc: true,
