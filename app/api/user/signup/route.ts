@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
             orgPhone,
             orgCode,
             orgPassword:hashedPassword,
-            planExpiresAt: moment().add(7, 'days')
+            planExpiresAt: moment().add(30, 'days')
         })
         await savedOrg.save()
         return NextResponse.json({
