@@ -35,7 +35,7 @@ const workflowZod = z.object({
     }).optional(),
     scheduleDate: z.string(),
     scheduleTime: z.string(),
-    emailTemplateId: z.string(),
+    emailTemplateId: z.string().nullable(),
     followUp: z.array(z.object({
         type: z.enum(["mail_seen", "mail_not_seen","attach_opened","attach_not_opened", "invitation"]),
         templateId: z.string(),
@@ -105,8 +105,14 @@ export async function POST(request: NextRequest) {
             error: error.message
         }, {status: 500})
     }
-    const saveData = new Workflow(parsedBody.data);
-    await saveData.save();
+    let saveData;
+    try {
+        saveData = new Workflow(parsedBody.data);
+        await saveData.save();
+    } catch (error:any) {
+        console.log("============MONGO ERR", error.message)
+    }
+
     // console.log("saveData", saveData)
     const pulsecron = await initializePulseCron();
     const dateTime = `${parsedBody.data.scheduleDate} ${parsedBody.data.scheduleTime}`

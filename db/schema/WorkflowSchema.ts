@@ -18,7 +18,6 @@ const WorkflowSchema = new mongoose.Schema({
       }],
       agentEmail: [String]
     }],
-    required: true,
   },
   agentData: {
     agentId: [{
@@ -58,7 +57,7 @@ const WorkflowSchema = new mongoose.Schema({
   emailTemplateId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'EmailTemplate',
-    required: true,
+    // required: true
   },
   followUp: {
     type: [mongoose.Schema.Types.Mixed],
