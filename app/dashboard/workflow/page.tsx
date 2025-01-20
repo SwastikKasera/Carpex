@@ -405,7 +405,7 @@ export default function Page() {
         wantFollowUp: followUpSwitch,
       }
       console.log("payload", payload)
-      return
+      
       const response = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/workflow`, payload, {
         headers: {
           "Content-Type": "application/json",
