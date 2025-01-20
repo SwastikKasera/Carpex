@@ -76,10 +76,10 @@ export default function Page() {
   const [agentEmailBody, setAgentEmailBody] = useState("")
   const [agentEmailSubject, setAgentEmailSubject] = useState("")
   const [directAgentData, setDirectAgentData] = useState<{
-    agentId: string[];
+    agentIds: string[];
     agentEmail: string[];
   }>({
-    agentId: [],
+    agentIds: [],
     agentEmail: [],
   });
   const handleSwitchChange = () => {
@@ -341,12 +341,12 @@ export default function Page() {
   }
   const handleTabChange = (value: string) => {
     if (value === "buyer") {
-      setSendDirectToAgent(true)
-      setDirectAgentData({ agentId: [], agentEmail: [] })
+      setSendDirectToAgent(false)
+      setDirectAgentData({ agentIds: [], agentEmail: [] })
       setAgentEmailSubject("")
       setAgentEmailBody("")
     } else {
-      setSendDirectToAgent(false)
+      setSendDirectToAgent(true)
       setBuyerData(new Map())
       setAgentData(new Map())
     }
@@ -354,7 +354,7 @@ export default function Page() {
   const handleCheckChangeAgent = (agentId: string, agentEmail: string) => {
     setDirectAgentData((prevState) => ({
       ...prevState,
-      agentId: [...prevState.agentId, agentId],
+      agentIds: [...prevState.agentIds, agentId],
       agentEmail: [...prevState.agentEmail, agentEmail],
     }));
   };
@@ -388,12 +388,13 @@ export default function Page() {
       const payload = {
         orgId, // Your organization ID
         name: workflowName,
-        buyerData: sendDirectToAgent ? [{
-          buyerEmail:[],
-          buyerId:"",
-          agentId: [],
-          agentEmail: []
-        }] : formatBuyerData(buyerData, agentData),
+        buyerData: sendDirectToAgent ? [] : formatBuyerData(buyerData, agentData),
+        // buyerData: sendDirectToAgent ? [{
+        //   buyerEmail:[],
+        //   buyerId:"",
+        //   agentId: [],
+        //   agentEmail: []
+        // }] : formatBuyerData(buyerData, agentData),
         agentData: sendDirectToAgent ? directAgentData : { agentIds: [], agentEmail: []},
         designData: formatDesignData(designPrices),
         pdfTemplateId: "1", // Default template ID
@@ -405,7 +406,7 @@ export default function Page() {
         },
         scheduleDate: selectedDateTime,
         scheduleTime: selectedDateTime,
-        emailTemplateId: emailTemplateData.templateId,
+        emailTemplateId: sendDirectToAgent ? null : emailTemplateData.templateId,
         followUp: followUp,
         wantFollowUp: followUpSwitch,
       }
