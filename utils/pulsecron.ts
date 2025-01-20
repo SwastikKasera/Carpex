@@ -120,7 +120,14 @@ pulsecron.define("send-gmail-agent", async (job: any, done: any) => {
   const googleCred = await GetGoogleAccessToken(orgId)
   
   try {
-    const addedTrackingInBody = `${templateBody} <p><br></p><p>Please find the attachment of designs here: <a href="${process.env.NEXT_PUBLIC_URL}/api/track/pdf-opened?link=${pdfLink}&emailId=${emailId}"></a>link</p> <img src="${process.env.NEXT_PUBLIC_URL}/api/track/email-seen?emailId=${emailId}" alt="tracking_img" style="display: none;"/>`
+    const addedTrackingInBody = `${templateBody} 
+    <p><br></p>
+    <p>Please find the attachment of designs here: 
+      <a href="${process.env.NEXT_PUBLIC_URL}/api/track/pdf-opened?link=${encodeURIComponent(pdfLink)}&emailId=${emailId}">
+        View Designs
+      </a>
+    </p>
+    <img src="${process.env.NEXT_PUBLIC_URL}/api/track/email-seen?emailId=${emailId}" alt="tracking_img" style="display: none;"/>`;
     try {
       await sendEmailUsingGmail({to, subject:templateSubject, html:addedTrackingInBody, refreshToken: googleCred?.refresh_token!, accessToken: googleCred?.access_token!, fromName:myCompanyName})
     } catch(error) {
