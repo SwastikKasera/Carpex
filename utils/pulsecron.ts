@@ -16,9 +16,9 @@ const pulsecron = new PulseCron({
 });
 
 pulsecron.define("start-workflow", async (job: any) => {
-  const { workflowData, timestamp } = job.attrs.data;
+  const { workflowData, timestamp, pdfLink } = job.attrs.data;
   console.log("workflow started")
-  const { orgId, buyerData, agentData, emailTemplateId, designData, pdfTemplateId, designUnit, sendDirectToAgent, addAgentInCc } = workflowData;
+  const { orgId, buyerData, agentData, emailTemplateId, designData, pdfTemplateId, sendDirectToAgent, addAgentInCc } = workflowData;
 
   // console.log("DateTime WF", timestamp)
   const format = "DD-MM-YYYY HH:mm";
@@ -31,11 +31,10 @@ pulsecron.define("start-workflow", async (job: any) => {
   // @ts-ignore
   const template = await EmailTemplate.findOne({_id:emailTemplateId, orgId})
   console.log("template", template)
-  const pdfLink = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/pdf`, {designData, pdfTemplateId, orgId})
   
   if(sendDirectToAgent === true){
     // @ts-ignore
-    const orgData = await Organization.findById({_id: orgId})
+    const orgData = await Organization.findById(orgId)
     agentData.agentEmail.map((email:any, idx:number)=>{
       pulsecron.schedule(utcDate, "send-gmail-agent", {
         to: email,
@@ -121,7 +120,7 @@ pulsecron.define("send-gmail-agent", async (job: any, done: any) => {
   const googleCred = await GetGoogleAccessToken(orgId)
   
   try {
-    const addedTrackingInBody = `${templateBody} <p>Please find the attachment of designs here: <a href="${process.env.NEXT_PUBLIC_URL}/api/track/pdf-opened?link=${pdfLink}&emailId=${emailId}"></a>link</p> <img src="${process.env.NEXT_PUBLIC_URL}/api/track/email-seen?emailId=${emailId}" alt="tracking_img" style="display: none;"/>`
+    const addedTrackingInBody = `${templateBody} <p><br></p><p>Please find the attachment of designs here: <a href="${process.env.NEXT_PUBLIC_URL}/api/track/pdf-opened?link=${pdfLink}&emailId=${emailId}"></a>link</p> <img src="${process.env.NEXT_PUBLIC_URL}/api/track/email-seen?emailId=${emailId}" alt="tracking_img" style="display: none;"/>`
     try {
       await sendEmailUsingGmail({to, subject:templateSubject, html:addedTrackingInBody, refreshToken: googleCred?.refresh_token!, accessToken: googleCred?.access_token!, fromName:myCompanyName})
     } catch(error) {

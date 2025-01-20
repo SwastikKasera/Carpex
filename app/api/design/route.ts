@@ -55,7 +55,8 @@ export async function POST(req: NextRequest) {
     }
     console.log("carpetPic", carpetPic.size, typeof carpetPic.size)
     const renamedCarpetPic = carpetPic.name.split(".").pop()
-    const carpetPicfilePath = `${orgId}/${designNo}/carpet_main.${renamedCarpetPic}`
+    // const carpetPicfilePath = `${orgId}/${designNo}/carpet_main.${renamedCarpetPic}`
+    const carpetPicfilePath = `${orgId}/${designNo}/carpet_main`
 
     const { success, error } = await UpdateStorage(orgId, Number(carpetPic.size))
     if (error) {
@@ -80,7 +81,8 @@ export async function POST(req: NextRequest) {
     // }
 
     const renamedCarpetZoomPic = carpetZoomPic.name.split(".").pop()
-    const carpetZoomPicfilePath = `${orgId}/${designNo}/carpet_zoomed.${renamedCarpetZoomPic}`
+    // const carpetZoomPicfilePath = `${orgId}/${designNo}/carpet_zoomed.${renamedCarpetZoomPic}`
+    const carpetZoomPicfilePath = `${orgId}/${designNo}/carpet_zoomed`
     try {
       const { success, error } = await UpdateStorage(orgId, Number(carpetPic.size))
       if (error) {
@@ -104,7 +106,8 @@ export async function POST(req: NextRequest) {
       )
     }
     const carpetZoomPicUrl = await uploadFileToCloudinary(carpetZoomPic, carpetZoomPicfilePath)
-
+    console.log("carpetZoomPicUrl", carpetZoomPicUrl);
+    
     await connectDB()
     const newDesign = new Design({
       orgId,
