@@ -114,9 +114,9 @@ export default function Page() {
 
   if (pageLoading === true) {
     return (
-      <>
-        <p>Loading.....</p>
-      </>
+      <div className="flex h-screen items-center justify-center">
+        <Loader className="h-5 w-5 animate-spin" />
+      </div>
     )
   } else {
     return (

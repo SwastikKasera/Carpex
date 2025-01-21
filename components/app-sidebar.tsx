@@ -157,6 +157,10 @@ const data = {
         {
           title: "View All Invitation",
           url: "/dashboard/invitation/view",
+        },
+        {
+          title: "Show All Sent Invitation",
+          url: "/dashboard/invitation/emails",
         }
       ],
     },

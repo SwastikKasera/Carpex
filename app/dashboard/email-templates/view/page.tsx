@@ -34,12 +34,11 @@ const typeColors: { [key: string]: string } = {
 }
 
 const emailTypesList = [
+  "primary",
   "mail_seen",
   "mail_not_seen",
   "attach_opened",
   "attach_not_opened",
-  "conversational",
-  "promotional",
   "other",
 ]
 
