@@ -20,7 +20,7 @@ const WorkflowSchema = new mongoose.Schema({
     }],
   },
   agentData: {
-    agentId: [{
+    agentIds: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Agent'
     }],
@@ -45,6 +45,18 @@ const WorkflowSchema = new mongoose.Schema({
   addAgentInCc: {
     type: Boolean,
     default: false,
+  },
+  sendDirectToAgent: {
+    type: Boolean,
+    default: false,
+  },
+  directAgentEmailData: {
+    body: {
+      type: String,
+    },
+    subject: {
+      type: String,
+    }
   },
   scheduleDate: {
     type: Date,
