@@ -87,6 +87,10 @@ export async function POST(request: NextRequest) {
     if (!parsedBody.success) {
         return NextResponse.json({ msg: "Invalid request body", success: false, error: parsedBody.error }, { status: 400 });
     }
+    console.log("parsedBody", parsedBody.data)
+    // return NextResponse.json({
+    //     msg: "vreaks"
+    // })
     let pdfLink
     try {
         const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/pdf`, {

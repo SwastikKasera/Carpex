@@ -18,19 +18,15 @@ const pulsecron = new PulseCron({
 pulsecron.define("start-workflow", async (job: any) => {
   const { workflowData, timestamp, pdfLink } = job.attrs.data;
   console.log("workflow started")
-  const { orgId, buyerData, agentData, emailTemplateId, designData, pdfTemplateId, sendDirectToAgent, addAgentInCc } = workflowData;
+  const { orgId, buyerData, agentData, emailTemplateId, directAgentEmailData, pdfTemplateId, sendDirectToAgent, addAgentInCc } = workflowData;
 
   // console.log("DateTime WF", timestamp)
   const format = "DD-MM-YYYY HH:mm";
   const utcDate = moment(timestamp, format).utcOffset("+05:30").utc().format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-  console.log("cron dateitme", utcDate);
+  console.log("agent email", directAgentEmailData);
+  console.log("sendDirectToAgent", sendDirectToAgent);
 
-  await connectDB();
-  // console.log("designData in cron");
-  // console.dir(designData,{ depth: null, colors: true });
-  // @ts-ignore
-  const template = await EmailTemplate.findOne({_id:emailTemplateId, orgId})
-  console.log("template", template)
+  await connectDB();  
   
   if(sendDirectToAgent === true){
     // @ts-ignore
@@ -42,16 +38,19 @@ pulsecron.define("start-workflow", async (job: any) => {
         orgId,
         pdfLink,
         workflowId: workflowData._id,
-        templateBody: template.body,
-        templateSubject: template.subject,
+        templateBody: directAgentEmailData.body,
+        templateSubject: directAgentEmailData.subject,
         agentId: agentData.agentIds[idx],
         fromName: orgData.orgName,
         orgEmailToSend: orgData.orgEmail
       })
     })
   }
+  // @ts-ignore
+  const template = await EmailTemplate.findOne({_id:emailTemplateId, orgId})
+  console.log("template", template)
   try {
-    if(addAgentInCc === true){
+    if(addAgentInCc === true && emailTemplateId !== null){
       buyerData.map((b: any)=>{
         b.buyerEmail.map(async (bm: any)=>{
           

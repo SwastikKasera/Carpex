@@ -10,6 +10,7 @@ import { z } from "zod"
 import axios from "axios"
 import { InfoIcon, Loader } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip"
+import { useRouter } from "next/navigation"
 
 export function SignupForm({ className, ...props }: React.ComponentProps<"div">) {
   const { toast } = useToast()
@@ -57,7 +58,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
       [name]: value,
     }))
   }
-
+  const router = useRouter()
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const { error } = formDataZod.safeParse(formData)
@@ -74,10 +75,12 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
         setPageLoading(true)
         const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/user/signup`, {data: formData})
         if(resp.status === 200){
+            localStorage.setItem("orgId", resp.data.orgid)
             toast({
                 title:"Success",
                 description:"Successfully created organization account"
             })
+            router.push("/gmail")
         }
     } catch (error) {
         toast({

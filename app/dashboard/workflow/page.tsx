@@ -455,7 +455,13 @@ export default function Page() {
     }
   }
   if (agentsLoading || buyersLoading || emailTemplatesLoading || designsLoading) {
-    return <p>LOADING...</p>
+    return (
+      <>
+      <div className="flex h-screen items-center justify-center">
+        <Loader className="h-5 w-5 animate-spin" />
+      </div>
+      </>
+    )
   }
 
   return (

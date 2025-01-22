@@ -130,11 +130,13 @@ export default function Page() {
               <SelectValue placeholder="Select email type" />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="primary">Primary</SelectItem>
               <SelectItem value="mail_seen">Mail Seen</SelectItem>
               <SelectItem value="mail_not_seen">Mail Not Seen</SelectItem>
               <SelectItem value="attach_opened">Attachment Opened</SelectItem>
               <SelectItem value="attach_not_opened">Attachment Not Opened</SelectItem>
               <SelectItem value="invitation">Invitation</SelectItem>
+              <SelectItem value="other">Other</SelectItem>
             </SelectContent>
           </Select>
         </div>

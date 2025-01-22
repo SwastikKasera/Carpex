@@ -1,12 +1,14 @@
 "use client"
 import { useEffect, useState, Suspense } from "react"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import axios from "axios"
+import { Loader } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 function Page() {
   const searchParams = useSearchParams()
   const [isLoading, setIsLoading] = useState(false)
-
+  const router = useRouter()
   useEffect(() => {
     const code = searchParams.get('code')
     const orgId = localStorage.getItem("orgId")
@@ -30,7 +32,8 @@ function Page() {
   return (
     <div>
       <h1>Gmail</h1>
-      <p>Loading: {isLoading}</p>
+      <Button onClick={()=> router.push("/login")}>Login</Button>
+      <Button onClick={()=> router.push("/gmail")}>Connect to Google Again</Button>
     </div>
   )
 }
@@ -38,7 +41,11 @@ function Page() {
 // Wrap the Page component in Suspense boundary for proper async handling
 const SuspenseWrapper = () => {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={
+      <div className="flex justify-center items-center min-h-screen">
+        <Loader className="animate animate-spin"/>
+      </div>
+    }>
       <Page />
     </Suspense>
   )
