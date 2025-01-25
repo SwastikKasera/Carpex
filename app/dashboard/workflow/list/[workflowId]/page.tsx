@@ -111,7 +111,7 @@ export default function Page({ params }: { params: { workflowId: string } }) {
                 <TableHead>Cotton Yarn</TableHead>
                 <TableHead>Woolen Yarn</TableHead>
                 <TableHead>Shape</TableHead>
-                <TableHead>Size ( W x H )</TableHead>
+                <TableHead>Size ( W x L )</TableHead>
                 <TableHead>Price</TableHead>
                 <TableHead>Carpet Image</TableHead>
               </TableRow>

@@ -148,8 +148,8 @@ export default function Page() {
           <Input onChange={handleInputChange} name="width" type="number" placeholder="Width" />
         </div>
         <div className="col-span-1">
-          <Label className="flex mb-2">Height</Label>
-          <Input onChange={handleInputChange} name="height" type="number" placeholder="Height" />
+          <Label className="flex mb-2">Length</Label>
+          <Input onChange={handleInputChange} name="height" type="number" placeholder="Length" />
         </div>
         <div className="col-span-1">
           <Label className="flex mb-2">Ground Color</Label>

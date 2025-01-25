@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 
 export default function Page() {
-  const [days, setDays] = useState(7)
+  const [days, setDays] = useState()
   const fetchAnalytics = async () => {
     const orgId = typeof window !== "undefined" ? localStorage.getItem("orgId") : null
 
@@ -91,7 +91,7 @@ export default function Page() {
       <Card className="border-chart-1/40">
         <CardHeader>
           <CardTitle>PDF View Rate</CardTitle>
-          <CardDescription>Percentage of opened emails in which the attachment was viewed during the selected time period</CardDescription>
+          <CardDescription>Percentage of opened emails with viewed attachments during the selected period</CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-3xl font-bold text-chart-1">{data.pdfViewRate}</p>

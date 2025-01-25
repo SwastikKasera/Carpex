@@ -69,8 +69,8 @@ export async function GET(req: NextRequest) {
         totalEmails,
         totalSeen,
         totalPdfSeen,
-        openRate: `${isNaN(Number(openRate)) ? openRate : 0}%`,
-        pdfViewRate: `${isNaN(Number(pdfViewRate)) ? pdfViewRate : 0}%`,
+        openRate: `${!isNaN(Number(openRate)) ? openRate : 0}%`,
+        pdfViewRate: `${!isNaN(Number(pdfViewRate)) ? pdfViewRate : 0}%`,
       },
       { status: 200 }
     );
