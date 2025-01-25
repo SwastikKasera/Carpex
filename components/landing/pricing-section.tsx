@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "../ui/badge";
+import { useRouter } from "next/navigation";
 
 type Interval = "month" | "year";
 
@@ -82,13 +83,10 @@ export function PricingSection() {
   const [interval, setInterval] = useState<Interval>("month");
   const [isLoading, setIsLoading] = useState(false);
   const [id, setId] = useState<string | null>(null);
-
-  const onSubscribeClick = async (priceId: string) => {
-    setIsLoading(true);
-    setId(priceId);
-    await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate a delay
-    setIsLoading(false);
-  };
+  const router = useRouter()
+  const handleOpenCal = ()=>{
+    router.push("https://cal.com/prudy-ai/30min")
+  }
 
   return (
     <section id="pricing">
@@ -173,14 +171,14 @@ export function PricingSection() {
                   "transform-gpu ring-offset-current transition-all duration-300 ease-out hover:ring-2 hover:ring-primary hover:ring-offset-2",
                 )}
                 disabled={isLoading}
-                onClick={() => void onSubscribeClick(price.id)}
+                onClick={handleOpenCal}
               >
                 <span className="absolute right-0 -mt-12 h-32 w-8 translate-x-12 rotate-12 transform-gpu bg-white opacity-10 transition-all duration-1000 ease-out group-hover:-translate-x-96 dark:bg-black" />
                 {(!isLoading || (isLoading && id !== price.id)) && (
                   <p>Book Free Demo</p>
                 )}
 
-                {isLoading && id === price.id && <p>Subscribing</p>}
+                {isLoading && id === price.id && <p>Loading</p>}
                 {isLoading && id === price.id && (
                   <Loader className="mr-2 size-4 animate-spin" />
                 )}

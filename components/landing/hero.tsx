@@ -1,8 +1,4 @@
-import { Star } from "lucide-react"
 import React from "react"
-
-import { Avatar, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
 import { InteractiveHoverButton } from "../ui/interactive-hover-button"
 import { AnimatedGradientText } from "../ui/animated-gradient-text"
 import { ChevronRight } from "lucide-react"
@@ -11,9 +7,13 @@ import { AuroraText } from "../ui/aurora-text"
 import hero_img from "@/assets/hero_img.png"
 import { Spotlight } from "../ui/spotlight"
 import Image from "next/image"
-import { TextAnimate } from "../ui/text-animate"
+import { useRouter } from "next/navigation"
 
 const Hero = () => {
+  const router = useRouter()
+  const handleOpenCal = ()=>{
+    router.push("https://cal.com/prudy-ai/30min")
+  }
   return (
     <>
     <section className="pb-32 pt-20 z-10">
@@ -39,7 +39,7 @@ const Hero = () => {
             personalized pitches and presentations for your clients?
           </p>
         </div>
-        <InteractiveHoverButton className="bg-white text-primary border-white mt-4">Schedule Demo</InteractiveHoverButton>
+        <InteractiveHoverButton onClick={handleOpenCal} className="bg-white text-primary border-white mt-4">Schedule Demo</InteractiveHoverButton>
         <div className="p-5 w-full flex justify-center">
           <Image className="rounded-xl border border-neutral-400" src={hero_img} alt="Hero_img" />
         </div>
