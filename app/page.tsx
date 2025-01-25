@@ -16,6 +16,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { VelocityScroll } from "@/components/ui/scroll-based-velocity"
 import logo from "../assets/logo.svg"
 import Image from "next/image"
+import { useRouter } from "next/navigation"
 
 const items = [
   {
@@ -56,6 +57,10 @@ const items = [
 ];
 
 export default function Web() {
+  const router = useRouter()
+  const handleOpenCal = ()=>{
+    router.push("https://cal.com/prudy-ai/30min")
+  }
   return (
     <>
       <ScrollProgress />
@@ -116,7 +121,7 @@ export default function Web() {
                 </p>
               </div>
               <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-                <InteractiveHoverButton>Schedule Demo</InteractiveHoverButton>
+                <InteractiveHoverButton onClick={handleOpenCal}>Schedule Demo</InteractiveHoverButton>
               </div>
             </div>
           </div>
