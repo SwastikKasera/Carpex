@@ -14,7 +14,7 @@ export async function POST(req: NextRequest){
             resolution: "512x512",
         }, {
             headers: {
-                'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiOWE4YzM2YTQtNjA1YS00OTc5LWI4Y2UtYzZkNjhjZDczOWQzIiwidHlwZSI6ImFwaV90b2tlbiJ9._3UG3CAuwEQBkBlrEehkxljYLvwbl3myQc9ZDSNRzm8`,
+                'Authorization': `Bearer ${process.env.EDENAI_API}`,
                 'Content-Type': 'application/json'
             }
         });
