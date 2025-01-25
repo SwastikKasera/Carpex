@@ -397,7 +397,7 @@ export default function Page() {
         // }] : formatBuyerData(buyerData, agentData),
         agentData: sendDirectToAgent ? directAgentData : { agentIds: [], agentEmail: []},
         designData: formatDesignData(designPrices),
-        pdfTemplateId: "1", // Default template ID
+        pdfTemplateId: "3", // Default template ID
         addAgentInCc: true,
         sendDirectToAgent: sendDirectToAgent,
         directAgentEmailData: {
@@ -520,7 +520,7 @@ export default function Page() {
               <TableHead>Ground Color</TableHead>
               <TableHead>Border Color</TableHead>
               <TableHead>Shape</TableHead>
-              <TableHead>Size</TableHead>
+              <TableHead>Size (W x L)</TableHead>
               <TableHead>Woolen Yarn</TableHead>
               <TableHead>Cotton Yarn</TableHead>
               <TableHead>Image</TableHead>

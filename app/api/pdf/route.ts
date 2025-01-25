@@ -10,6 +10,7 @@ import connectDB from "@/db/connection";
 import mongoose from "mongoose";
 import { bufferFileUpload } from "@/utils/fileUpload";
 import { uploadBufferToCloudinary } from "@/utils/uploadToCloudinary";
+import { Organization } from "@/db/schema/OrganizationSchema";
 
 // Asynchronous file system write
 const writeFile = promisify(fs.writeFile);
@@ -34,6 +35,7 @@ interface TemplateProps extends DocumentProps {
 const templates: Record<number, () => Promise<any>> = {
   1: () => import("@/templates/template1"), // Dynamic import
   2: () => import("@/templates/template2"),
+  3: () => import("@/templates/template3"),
 };
 
 interface RequestBody {
@@ -66,7 +68,9 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json() as RequestBody;
     const { pdfTemplateId, designData, orgId } = body;
-
+    // @ts-ignore
+    const orgData = await Organization.findById(orgId)
+    const {orgEmail, orgName} = orgData
     // console.log("body", { pdfTemplateId, designData, orgId });
     // Validate pdfTemplateId
     if (!pdfTemplateId || !templates[pdfTemplateId]) {
@@ -117,7 +121,8 @@ export async function POST(req: NextRequest) {
     }
 
     const pdfBuffer = await renderToBuffer(
-      React.createElement<TemplateProps>(SelectedTemplate, { templateData: parsedDesignData.data })
+      // @ts-ignore
+      React.createElement<TemplateProps>(SelectedTemplate, { templateData: parsedDesignData.data, orgEmail, orgName })
     );
     // Create a temporary file path in the 'output' folder
     const fileName = `${orgId}/pdf${Date.now()}.pdf`;

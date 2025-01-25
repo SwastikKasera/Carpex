@@ -120,7 +120,7 @@ export default function BuyerReportPage() {
       "Ground Color",
       "Border Color",
       "Shape",
-      "Size (W x H)",
+      "Size (W x L)",
       "Price",
       "Currency",
       "Unit",
@@ -324,7 +324,7 @@ export default function BuyerReportPage() {
                   <TableHead>Ground Color</TableHead>
                   <TableHead>Border Color</TableHead>
                   <TableHead>Shape</TableHead>
-                  <TableHead>Size (W x H)</TableHead>
+                  <TableHead>Size (W x L)</TableHead>
                   <TableHead>Price</TableHead>
                 </TableRow>
               </TableHeader>

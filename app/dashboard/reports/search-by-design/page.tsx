@@ -302,7 +302,7 @@ export default function Page() {
                       <TableHead>Design No.</TableHead>
                       <TableHead>Quality</TableHead>
                       <TableHead>Shape</TableHead>
-                      <TableHead>Size</TableHead>
+                      <TableHead>Size (W x L)</TableHead>
                       <TableHead>Ground Color</TableHead>
                       <TableHead>Border Color</TableHead>
                       <TableHead></TableHead>
