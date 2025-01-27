@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
     if (agents.length > 0) {
       return NextResponse.json({ agents }, { status: 200 });
     } else {
-      return NextResponse.json({ msg: "No agents found" }, { status: 404 });
+      return NextResponse.json({ msg: "No agents found" }, { status: 200 });
     }
   } catch (error: any) {
     return NextResponse.json({ msg: "Server Error in finding Agents", error: error.message }, { status: 500 });

@@ -12,13 +12,13 @@ export async function GET(req: NextRequest) {
     const to = req.nextUrl.searchParams.get("to");
     const from = req.nextUrl.searchParams.get("from");
     const subject = req.nextUrl.searchParams.get("subject");
-    const emailSent = req.nextUrl.searchParams.get("emailSent") ?? "true";
+    const emailSent = req.nextUrl.searchParams.get("emailSent");
     const emailSeen = req.nextUrl.searchParams.get("emailSeen");
     const pdfSeen = req.nextUrl.searchParams.get("pdfSeen");
     const pdfDownloaded = req.nextUrl.searchParams.get("pdfDownloaded");
     const search = req.nextUrl.searchParams.get("search");
     const page = parseInt(req.nextUrl.searchParams.get("page") || "1", 10);
-    const limit = parseInt(req.nextUrl.searchParams.get("limit") || "20", 20);
+    const limit = parseInt(req.nextUrl.searchParams.get("limit") || "50", 10);
 
     // Ensure orgId is provided
     if (!orgId) {
@@ -32,15 +32,15 @@ export async function GET(req: NextRequest) {
     await connectDB();
 
     // Build the query object
-    const query = { orgId, isDeleted:false };
+    const query = { orgId, isDeleted: false };
 
     if (to) query.to = { $in: to.split(",") };
     if (from) query.from = from;
-    if (subject) query.subject = { $regex: subject, $options: "i" }; // Case-insensitive regex search
-    if (emailSent !== undefined) query.emailSent = emailSent === "true";
-    if (emailSeen !== undefined) query.emailSeen = emailSeen === "true";
-    if (pdfSeen !== undefined) query.pdfSeen = pdfSeen === "true";
-    if (pdfDownloaded !== undefined) query.pdfDownloaded = pdfDownloaded === "true";
+    if (subject) query.subject = { $regex: subject, $options: "i" };
+    if (emailSent !== null) query.emailSent = emailSent === "true"; // Apply filter only if provided
+    if (emailSeen !== null) query.emailSeen = emailSeen === "true";
+    if (pdfSeen !== null) query.pdfSeen = pdfSeen === "true";
+    if (pdfDownloaded !== null) query.pdfDownloaded = pdfDownloaded === "true";
 
     // Apply full-text search (if search is provided)
     if (search) {
