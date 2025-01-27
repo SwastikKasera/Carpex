@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import dynamic from "next/dynamic"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -13,6 +13,10 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
 import 'react-quill/dist/quill.snow.css';
+import { Dialog, DialogContent, DialogFooter, DialogTrigger } from "@/components/ui/dialog"
+import { Textarea } from "@/components/ui/textarea"
+import { AnimatedGradientText } from "@/components/ui/animated-gradient-text"
+import { DialogTitle } from "@radix-ui/react-dialog"
 
 // Quill toolbar options with custom font size dropdown
 const quillModules = {
@@ -33,11 +37,11 @@ export default function Page() {
   const [formData, setFormData] = useState({
     name: "",
     subject: "",
-    body: "",
+    body: "<p>Hello</p><br><p>Hi</p>",
     type: "",
     orgId,
   })
-
+  const [prompt, setPrompt] = useState("")
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
 
@@ -70,6 +74,38 @@ export default function Page() {
       body: value,
     })
     console.log(formData.body)
+  }
+
+  useEffect(()=>{
+    console.log("ormData" ,formData)
+  }, [formData])
+  const handleGenerate = async () => {
+    try {
+      const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/gen/email-template`, {prompt})
+      if(resp.status === 200){
+        setFormData((prevData) => ({
+          ...prevData,
+          subject: resp.data.json.subject,
+          body: resp.data.json.body,
+        }));
+        toast({
+          title: "Success",
+          description: "Email template generated successfully.",
+        })
+      } else {
+        toast({
+          title:"Error",
+          description:"Fail to generate template",
+          variant:"destructive"
+        })
+      }
+    } catch (error) {
+      toast({
+        title:"Error",
+        description:"Failed to generate template",
+        variant:"destructive"
+      })
+    }
   }
 
   const handleSubmit = async () => {
@@ -177,7 +213,22 @@ export default function Page() {
           />
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-start gap-2">
+          <Dialog>
+            <DialogTrigger>
+              <AnimatedGradientText className="rounded-md h-9">✨ Generate with AI</AnimatedGradientText>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogTitle>
+                Generate Text with AI
+              </DialogTitle>
+              <Label>Provide instruction to generate template</Label>
+              <Textarea onChange={(e:any)=> setPrompt(e.target.value)}/>
+              <Button onClick={handleGenerate}>Generate</Button>
+            </DialogContent>
+            <DialogFooter>
+            </DialogFooter>
+          </Dialog>
           <Button onClick={handleSubmit} disabled={loading}>
             {loading ? "Saving..." : "Save Template"}
           </Button>

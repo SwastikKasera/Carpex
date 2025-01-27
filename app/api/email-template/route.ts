@@ -54,15 +54,13 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-    const { searchParams } = new URL(req.url);
-    const emailTemplateId = searchParams.get("emailTemplateId");
-    const orgId = searchParams.get("orgId");
-
-    if (!emailTemplateId || !orgId) {
-        return NextResponse.json({ msg: "Missing emailTemplateId or orgId" }, { status: 400 });
+    const body = await req.json() as any
+    const { _id } = body
+    if(!_id){
+        return NextResponse.json({
+            msg:"Email Template Id is missing"
+        }, {status: 400})
     }
-
-    const body = await req.json();
     const parsedBody = emailTemplateZod.safeParse(body);
     if (!parsedBody.success) {
         return NextResponse.json({ msg: "Invalid request body" }, { status: 400 });
@@ -71,7 +69,7 @@ export async function PUT(req: NextRequest) {
     try {
         await connectDB();
         const result = await EmailTemplate.updateOne(
-            { _id: emailTemplateId, orgId },
+            { _id: parsedBody.data._id, orgId: parsedBody.data.orgId },
             { $set: parsedBody.data }
         );
         if (result.matchedCount === 0) {
