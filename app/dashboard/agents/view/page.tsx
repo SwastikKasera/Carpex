@@ -5,7 +5,7 @@ import { useToast } from "@/hooks/use-toast"
 import axios from "axios"
 import { useState } from "react"
 import Cookies from "js-cookie"
-import { ChevronLeft, Eye, Loader, Pencil, Search, Trash2 } from "lucide-react"
+import { ChevronLeft, Eye, Loader, Pencil, Search, Trash2, Users } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useQuery } from "@tanstack/react-query"
@@ -57,6 +57,7 @@ export default function Page() {
     queryKey: ["agents", searchTerm],
     queryFn: () => fetchAgents(searchTerm),
     refetchInterval: 10*60*1000,
+    retry: 1,
     staleTime:10*60*1000
   })
 
@@ -80,6 +81,17 @@ export default function Page() {
       })
     }
   }
+
+  if(!agents){
+    return (
+      <div className="flex h-screen items-center justify-center flex-col gap-4">
+        <Users className="h-16 w-16 text-muted-foreground" />
+        <h2 className="text-xl font-semibold">No Agents found</h2>
+        <p className="text-muted-foreground">Add some agents to show here</p>
+      </div>
+    )
+  }
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">

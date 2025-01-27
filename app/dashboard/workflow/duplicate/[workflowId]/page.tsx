@@ -490,12 +490,12 @@ async function submitWorkflow({
     setFollowUpSwitch((prev) => !prev)
   }
   if (agentsLoading || buyersLoading || emailTemplatesLoading || designsLoading || loading) {
-        return (
-            <>
-            loading... workflow...
-            </>
-        )
-    }
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Loader className="w-5 h-5 animate-spin" />
+      </div>
+    )
+  }
     return (
         <>
       <div className="p-5 pb-0">

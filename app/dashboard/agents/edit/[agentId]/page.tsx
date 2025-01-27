@@ -139,11 +139,11 @@ export default function Page({ params }: { params: { agentId: string } }) {
     console.log(formData)
   }
 
-  if (pageLoading === true) {
+  if (pageLoading) {
     return (
-      <>
-        <p>Loading.....</p>
-      </>
+      <div className="flex items-center justify-center h-screen">
+        <Loader className="w-5 h-5 animate-spin" />
+      </div>
     )
   } else {
     return (

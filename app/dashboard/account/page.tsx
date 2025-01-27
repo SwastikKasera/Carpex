@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Mail, Globe, Phone, Calendar, Settings, UserPlus, Users } from 'lucide-react';
+import { Mail, Globe, Phone, Calendar, Settings, UserPlus, Users, Loader } from 'lucide-react';
 
 export default function Page() {
   const [inviteEmail, setInviteEmail] = useState('');
@@ -24,11 +24,13 @@ export default function Page() {
     queryKey: ['account'],
   });
 
-  if (isLoading) return (
-    <div className="flex items-center justify-center min-h-screen">
-      <div className="animate-pulse text-lg">Loading...</div>
-    </div>
-  );
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Loader className="w-5 h-5 animate-spin" />
+      </div>
+    )
+  }
 
   if (error) return (
     <div className="flex items-center justify-center min-h-screen">
