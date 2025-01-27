@@ -95,6 +95,7 @@ pulsecron.define("send-gmail-agent", async (job: any, done: any) => {
     subject: "",
     html: "",
     orgId,
+    pdflink: pdfLink,
     agentId,
     workflowId,
     emailSent: false
@@ -159,6 +160,7 @@ pulsecron.define("send-gmail", async (job: any, done: any) => {
     html: "",
     orgId,
     buyerId,
+    pdflink: pdfLink,
     workflowId,
     emailTemplateId,
     emailSent: false
@@ -206,7 +208,12 @@ pulsecron.define("send-gmail", async (job: any, done: any) => {
 
   done()
 }, {
-  concurrency: 2
+  concurrency: 1,
+  attempts: 3,
+  backoff: {
+    delay: 15000,
+    type: "exponential"
+  },
 });
 
 
@@ -366,6 +373,13 @@ pulsecron.define("send-invitation-gmail", async (job) => {
     console.error(`Error sending email: ${error.message}`);
     return
   }
+},{
+  concurrency: 1,
+  attempts: 3,
+  backoff: {
+    delay: 15000,
+    type: "exponential"
+  },
 })
 
 pulsecron.define("start-invitation", async (job) => {
