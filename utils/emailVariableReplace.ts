@@ -12,7 +12,7 @@ interface VarProps {
 export default async function emailVariableReplace({templateBody, buyerId, orgId, templateSubject, pdfLink}: VarProps) {
     // @ts-ignore
     const buyerData = await Buyers.findOne({_id: buyerId, orgId}).populate({path: "orgId"})
-    // console.log("body", body)
+    console.log("buyerData", buyerData)
     const orgEmailToSend = buyerData?.emailToSend
     const myCompanyName = buyerData.orgId.orgName
     console.log("company name", myCompanyName)

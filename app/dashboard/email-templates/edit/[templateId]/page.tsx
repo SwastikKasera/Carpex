@@ -31,6 +31,7 @@ const quillModules = {
 export default function Page({params}:{params:{templateId:string}}) {
   const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
   const [formData, setFormData] = useState({
+    _id: params.templateId || "",
     name: "",
     subject: "",
     body: "",
@@ -87,7 +88,8 @@ export default function Page({params}:{params:{templateId:string}}) {
                 subject,
                 body,
                 type,
-                orgId
+                orgId,
+                _id:params.templateId
             })
         }
     }
@@ -189,7 +191,7 @@ export default function Page({params}:{params:{templateId:string}}) {
           />
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-start">
           <Button onClick={handleSubmit} disabled={loading}>
             {loading ? "Saving..." : "Save Template"}
           </Button>

@@ -33,7 +33,7 @@ pulsecron.define("start-workflow", async (job: any) => {
     const orgData = await Organization.findById(orgId)
     console.log("======== Sending Agent ============")
     agentData.agentEmail.map((email:any, idx:number)=>{
-      pulsecron.schedule(utcDate, "send-gmail-agent", {
+      pulsecron.schedule(timestamp, "send-gmail-agent", {
         to: email,
         orgId,
         pdfLink,
@@ -54,7 +54,7 @@ pulsecron.define("start-workflow", async (job: any) => {
       buyerData.map((b: any)=>{
         b.buyerEmail.map(async (bm: any)=>{
           
-          pulsecron.schedule(utcDate, "send-gmail", {
+          pulsecron.schedule(timestamp, "send-gmail", {
             to: bm,
             orgId,
             pdfLink,
@@ -66,7 +66,7 @@ pulsecron.define("start-workflow", async (job: any) => {
           })
         })
         b.agentEmail.map(async (am:any)=>{
-          pulsecron.schedule(utcDate, "send-gmail", {
+          pulsecron.schedule(timestamp, "send-gmail", {
             to: am,
             orgId,
             pdfLink,
