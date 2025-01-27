@@ -33,6 +33,9 @@ const EmailSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
+    pdflink:{
+        type: String,
+    },
     emailTemplateId:{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'EmailTemplate'

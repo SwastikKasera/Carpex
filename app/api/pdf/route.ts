@@ -41,7 +41,6 @@ const templates: Record<number, () => Promise<any>> = {
 interface RequestBody {
     pdfTemplateId: number;
     designData: any;
-    designUnit: string;
     orgId: string;
   }
 

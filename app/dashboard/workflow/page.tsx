@@ -31,6 +31,7 @@ import "react-quill/dist/quill.snow.css"
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card"
 import { Switch } from "@/components/ui/switch"
 import EmailTemplateDialog from "@/components/dialog-email-template"
+import { useRouter } from "next/navigation"
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false })
 
 // Quill toolbar options with custom font size dropdown
@@ -55,6 +56,7 @@ type PriceDetails = {
 
 export default function Page() {
   const { toast } = useToast()
+  const router = useRouter()
   const [emailTemplateData, setEmailTemplateData] = useState({
     tempName: "",
     templateId: "",
@@ -358,6 +360,33 @@ export default function Page() {
       agentEmail: [...prevState.agentEmail, agentEmail],
     }));
   };
+  const [loadingPdf, setLoadingPdf] = useState(false)
+  const handlePreview = async ()=>{
+    const pdfPayload = {
+      designData: formatDesignData(designPrices),
+      pdfTemplateId: "3",
+      orgId
+    }
+    console.log("pdfPayload", pdfPayload)
+    try {
+      setLoadingPdf(true)
+      const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/pdf`, pdfPayload)
+      const pdflink = resp.data.link
+      window.open(pdflink, '_blank');
+      toast({
+        title:"Success",
+        description:"PDF Generated Successfully"
+      })
+    } catch (error) {
+      toast({
+        title:"Error",
+        description:"Something went wrong while creating pdf",
+        variant:"destructive"
+      })
+    } finally {
+      setLoadingPdf(false)
+    }
+  }
 
   useEffect(()=>{
     console.log(directAgentData)
@@ -886,16 +915,16 @@ export default function Page() {
             </TableBody>
           </Table>
           <div className="grid grid-cols-2">
-            <div className="col-span-1">
+            <div className="col-span-1 my-2">
               <Label>Schedule Date/Time</Label>
               <DateTimePicker onDateTimeChange={handleDateTimeChange} />
             </div>
           </div>
-          <div>
+          <div className="my-3">
             <Label>Type Email Subject</Label>
             <Input value={agentEmailSubject} onChange={(e)=> setAgentEmailSubject(e.target.value)} type="text" placeholder="Type Email Subject" />
           </div>
-          <div>
+          <div className="my-2">
             <Label>Type Email Body</Label>
             <ReactQuill
               theme="snow"
@@ -909,7 +938,7 @@ export default function Page() {
       </Tabs>
       <Dialog>
         <DialogTrigger>
-          <Button>{loading ? <><Loader className="animate animate-spin" /> <p>Saving..</p> </> : "Save Workflow"}</Button>
+          <Button className="ml-5">{loading ? <><Loader className="animate animate-spin" /> <p>Saving..</p> </> : "Save Workflow"}</Button>
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
@@ -926,8 +955,9 @@ export default function Page() {
                   This action can't be undone. Make sure to review all selection before continuing.
                 </DialogDescription>
               </DialogHeader>
-              <Button variant="secondary" onClick={handleSubmitWorkflow}>Preview</Button>
+              <Button variant="secondary" onClick={handlePreview}>{loadingPdf ? <><Loader className="animate animate-spin" /> <p>Previewing...</p> </> : "Preview"}</Button>
               <Button onClick={handleSubmitWorkflow}>{loading ? <><Loader className="animate animate-spin" /> <p>Saving..</p> </> : "Save Workflow"}</Button>
+              <Button onClick={handleSubmitWorkflow}></Button>
             </DialogContent>
           </DialogHeader>
         </DialogContent>
