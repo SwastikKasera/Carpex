@@ -20,6 +20,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 interface Design {
   _id: string
@@ -43,7 +44,11 @@ export default function Page() {
   const { toast } = useToast()
   const [searchInput, setSearchInput] = useState("") // Separate state for the input field
   const [search, setSearch] = useState("") // State to trigger the query
-
+  const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const fetchDesigns = async (orgId: string, search: string) => {
     const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/design/all`, {
       params: {

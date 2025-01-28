@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogFooter, DialogTrigger } from "@/components
 import { Textarea } from "@/components/ui/textarea"
 import { AnimatedGradientText } from "@/components/ui/animated-gradient-text"
 import { DialogTitle } from "@radix-ui/react-dialog"
+import { useRouter } from "next/navigation"
 
 // Quill toolbar options with custom font size dropdown
 const quillModules = {
@@ -44,7 +45,11 @@ export default function Page() {
   const [prompt, setPrompt] = useState("")
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
-
+  const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const variables = [
     { name: "Buyer Company", placeholder: "{{buyer_company}}" },
     { name: "Buyer Email", placeholder: "{{buyer_email}}" },

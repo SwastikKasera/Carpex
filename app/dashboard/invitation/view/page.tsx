@@ -12,6 +12,10 @@ import { Separator } from "@/components/ui/separator"
 
 export default function Page() {
   const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
   const [invitations, setInvitations] = useState([])
   const [pageLoading, setPageLoading] = useState(true)

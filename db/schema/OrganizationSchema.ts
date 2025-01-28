@@ -47,17 +47,21 @@ const OrganizationSchema = new Schema({
         type: String,
         required: true,
         default:"essential",
-        enum: ["essential", "growth", "enterprise", "custom"]
+        enum: ["basic", "essential", "growth", "enterprise", "custom"]
     },
     accountType:{
         type: String,
         required: true,
         default: "demo",
-        enum:["demo", "paid",],
+        enum:["demo", "paid", "block"],
     },
     planExpiresAt:{
         type:Date,
         required: true
+    },
+    credits:{
+        type: Number,
+        default: 10
     },
     teamList: [{
         type: mongoose.Schema.Types.ObjectId,

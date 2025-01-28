@@ -28,7 +28,10 @@ export default function Page() {
   const [loading, setLoading] = useState(false)
   const [pageLoading, setPageLoading] = useState(true)
   const router = useRouter()
-
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const handleInputChange = (e: any) => {
     setFormData({
       ...formData,

@@ -16,6 +16,7 @@ import { format } from "date-fns"
 import * as XLSX from "xlsx"
 import moment from "moment-timezone"
 import { Badge } from "@/components/ui/badge"
+import { useRouter } from "next/navigation"
 
 export default function Page() {
   const [searchText, setSearchText] = useState("")
@@ -25,7 +26,11 @@ export default function Page() {
   const [data, setData] = useState(null)
   const [page, setPage] = useState(1)
   const { toast } = useToast()
-
+  const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const orgId = typeof window !== "undefined" ? localStorage.getItem("orgId") : null
   
   const fetchDesigns = async ({ pageParam }: { pageParam: number }) => {

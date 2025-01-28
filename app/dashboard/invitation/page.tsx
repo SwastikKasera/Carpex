@@ -11,6 +11,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import moment from "moment";
 import { DateTimePicker } from "@/components/ui/DateTimePicker";
+import { useRouter } from "next/navigation";
 
 function Page() {
   const {toast} = useToast()
@@ -18,6 +19,11 @@ function Page() {
     date:"",
     time:""
   })
+  const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const [emailTemplateData, setEmailTemplateData] = useState({
     tempName: "",
     templateId: "",

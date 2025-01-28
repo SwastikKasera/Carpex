@@ -57,6 +57,10 @@ type PriceDetails = {
 export default function Page() {
   const { toast } = useToast()
   const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const [emailTemplateData, setEmailTemplateData] = useState({
     tempName: "",
     templateId: "",

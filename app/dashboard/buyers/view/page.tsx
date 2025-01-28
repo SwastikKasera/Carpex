@@ -48,6 +48,10 @@ export default function Page() {
   const [querySearchTerm, setQuerySearchTerm] = useState("") // Store search term for query
   const orgId = typeof window !== "undefined" ? localStorage.getItem("orgId") : null
   const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const { data: buyers, isLoading, isError, refetch } = useQuery({
     queryKey: ['buyers', querySearchTerm],
     queryFn: () => fetchBuyers(orgId as string, querySearchTerm),

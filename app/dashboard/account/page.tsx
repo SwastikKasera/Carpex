@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Mail, Globe, Phone, Calendar, Settings, UserPlus, Users, Loader } from 'lucide-react';
+import { format } from 'date-fns';
 
 export default function Page() {
   const [inviteEmail, setInviteEmail] = useState('');
@@ -112,7 +113,7 @@ export default function Page() {
                 <Separator />
                 <div className="flex items-center gap-2 text-sm">
                   <Calendar className="h-4 w-4" />
-                  Expires {new Date(planExpiresAt).toLocaleDateString()}
+                  <strong>Expires :</strong> {format(planExpiresAt, "dd MMMM yyyy")}
                 </div>
               </CardContent>
             </Card>
