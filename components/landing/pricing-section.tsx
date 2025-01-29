@@ -21,6 +21,7 @@ const demoPrices = [
     name: "Essential",
     description: "A basic plan for startups and individual users",
     features: [
+      "Create 300 AI Generated Design",
       "Email Analytics",
       "1 Click Brochure Creation",
       "Automated Followup",
@@ -30,7 +31,6 @@ const demoPrices = [
       "Report Generation",
       "Gmail Integration",
       "25 GB Asset Storage",
-      "AI Generate Carpet Design - Coming Soon",
     ],
     monthlyPrice: 12500,
     yearlyPrice: 150000,
@@ -41,6 +41,7 @@ const demoPrices = [
     name: "Growth",
     description: "A premium plan for growing businesses",
     features: [
+      "Create 400 AI Generated Design",
       "Email Analytics",
       "1 Click Brochure Creation",
       "Automated Followup",
@@ -50,7 +51,6 @@ const demoPrices = [
       "Report Generation",
       "Gmail Integration",
       "50 GB Asset Storage",
-      "AI Generate Carpet Design - Coming Soon",
     ],
     monthlyPrice: 14500,
     yearlyPrice: 175000,
@@ -62,6 +62,7 @@ const demoPrices = [
     description:
       "An enterprise plan with advanced features for large organizations",
     features: [
+      "Create 700 AI Generated Design",
       "Email Analytics",
       "1 Click Brochure Creation",
       "Automated Followup",
@@ -71,7 +72,6 @@ const demoPrices = [
       "Report Generation",
       "Gmail Integration",
       "100 GB Asset Storage",
-      "AI Generate Carpet Design - Coming Soon",
     ],
     monthlyPrice: 20800,
     yearlyPrice: 250000,
@@ -193,7 +193,7 @@ export function PricingSection() {
                       className="flex items-center gap-3 text-sm font-medium text-black dark:text-white"
                     >
                       <Check strokeWidth={3} />
-                      <span className="flex">{feature}</span>
+                      <span className="flex text-base">{feature}</span>
                     </li>
                   ))}
                 </ul>
