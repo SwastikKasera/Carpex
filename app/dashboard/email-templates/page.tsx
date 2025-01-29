@@ -38,7 +38,7 @@ export default function Page() {
   const [formData, setFormData] = useState({
     name: "",
     subject: "",
-    body: "<p>Hello</p><br><p>Hi</p>",
+    body: "",
     type: "",
     orgId,
   })
