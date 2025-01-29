@@ -959,9 +959,8 @@ export default function Page() {
                   This action can't be undone. Make sure to review all selection before continuing.
                 </DialogDescription>
               </DialogHeader>
-              <Button variant="secondary" onClick={handlePreview}>{loadingPdf ? <><Loader className="animate animate-spin" /> <p>Previewing...</p> </> : "Preview"}</Button>
+              <Button variant="secondary" onClick={handlePreview}>{loadingPdf ? <><Loader className="animate animate-spin" /> <p>Previewing...</p> </> : "Preview Brochure"}</Button>
               <Button onClick={handleSubmitWorkflow}>{loading ? <><Loader className="animate animate-spin" /> <p>Saving..</p> </> : "Save Workflow"}</Button>
-              <Button onClick={handleSubmitWorkflow}></Button>
             </DialogContent>
           </DialogHeader>
         </DialogContent>

@@ -128,12 +128,15 @@ export default function Page() {
                 Subject: {emails[openedEmail]?.subject}
               </p>
             </CardHeader>
-            <CardFooter className="border-t p-2 flex items-center justify-end gap-2">
-              {emails[openedEmail]?.pdflink && 
-              <>
-                <Badge>{emails[openedEmail]?.pdflink}</Badge>
-              </>
-              }
+            <CardFooter className="border-t p-2 flex items-center justify-between gap-2">
+              <div>
+                {emails[openedEmail]?.pdflink && 
+                <>
+                  <Badge className="cursor-pointer text-background bg-neutral-300 ml-3 hover:bg-neutral-200" onClick={()=> window.open(emails[openedEmail]?.pdflink, "_blank")} variant="secondary">{emails[openedEmail]?.pdflink.split('/').pop()}</Badge>
+                </>
+                }
+              </div>
+              <div className="flex gap-2">
               {emails[openedEmail]?.emailSent ? 
                 <Badge variant="secondary" className="bg-green-700 hover:bg-green-800">Sent</Badge> : 
                 <Badge variant="outline" className="bg-amber-600 hover:bg-yellow-700">Sent</Badge>
@@ -146,6 +149,7 @@ export default function Page() {
                 <Badge variant="secondary" className="bg-green-700 hover:bg-green-800">PDF Seen</Badge> : 
                 <Badge variant="outline" className="bg-yellow-600 hover:bg-yellow-700">PDF Unseen</Badge>
               }
+              </div>
             </CardFooter>
             <CardContent className="p-5">
               <div 
