@@ -12,7 +12,12 @@ import { useRouter } from "next/navigation"
 
 export default function Page({ params }: { params: { agentId: string } }) {
   const [buyerDetails, setBuyerDetails] = useState([])
-
+  const router = useRouter()
+  
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const [formData, setFormData] = useState({
     orgId: "",
     name: "",
@@ -27,7 +32,6 @@ export default function Page({ params }: { params: { agentId: string } }) {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [pageLoading, setPageLoading] = useState(true)
-  const router = useRouter()
 
   const handleInputChange = (e: any) => {
     setFormData({

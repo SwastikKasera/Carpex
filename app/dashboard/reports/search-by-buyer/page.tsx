@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { format } from "date-fns"
 import * as XLSX from "xlsx"
 import moment from "moment-timezone"
+import { useRouter } from "next/navigation"
 
 export default function BuyerReportPage() {
   const [searchText, setSearchText] = useState("")
@@ -23,7 +24,11 @@ export default function BuyerReportPage() {
   const [searchLoading, setSearchLoading] = useState(false)
   const [data, setData] = useState(null)
   const { toast } = useToast()
-
+  const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const fetchBuyers = async () => {
     const orgId = typeof window !== "undefined" ? localStorage.getItem("orgId") : null
     const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/buyer/all`, {

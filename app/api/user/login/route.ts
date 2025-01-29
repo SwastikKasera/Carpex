@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { Organization } from "@/db/schema/OrganizationSchema";
 import connectDB from "@/db/connection";
 import { Team } from "@/db/schema/TeamSchema";
+import moment from "moment";
 
 const JWT_SECRET = process.env.JWT_SECRET!
 
@@ -22,7 +23,17 @@ export async function POST(req: NextRequest) {
     try {
         // @ts-ignore
         const getOrg = await Organization.findOne({ orgCode, orgEmail: email });
-
+        if(getOrg.planExpiresAt < moment()){
+            console.log("plan expired")
+            return NextResponse.json({
+                msg:"Your Plan Validity is expired. Contact us!"
+            }, {status: 400})
+        }
+        if(getOrg.accountType === "block"){
+            return NextResponse.json({
+                msg: "Admin has blocked your account. Contact Us"
+            }, {status: 401})
+        }
         if (getOrg) {
             // Organization login
             const isPasswordValid = await bcrypt.compare(password, getOrg.orgPassword);
@@ -39,7 +50,7 @@ export async function POST(req: NextRequest) {
             };
 
             // Generate JWT token (expires in 16 hours)
-            const token = jwt.sign(payload, JWT_SECRET, { expiresIn: "16h" });
+            const token = jwt.sign(payload, JWT_SECRET, { expiresIn: "8h" });
 
             // Set the cookie in the response
             const response = NextResponse.json({ msg: "Login successful (admin)", orgId:getOrg._id }, { status: 200 });

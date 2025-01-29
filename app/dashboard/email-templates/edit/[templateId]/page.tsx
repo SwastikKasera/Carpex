@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
 import 'react-quill/dist/quill.snow.css';
+import { useRouter } from "next/navigation"
 
 // Quill toolbar options with custom font size dropdown
 const quillModules = {
@@ -30,6 +31,11 @@ const quillModules = {
 
 export default function Page({params}:{params:{templateId:string}}) {
   const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
+  const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const [formData, setFormData] = useState({
     _id: params.templateId || "",
     name: "",

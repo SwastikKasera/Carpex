@@ -13,9 +13,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import moment from "moment";
+import { useRouter } from "next/navigation";
 
 export default function Page(){
     const orgId = typeof window !== "undefined" ? localStorage.getItem("orgId") : null;
+    const router = useRouter()
+    const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+    if (planType === "basic") {
+      router.push("/dashboard/upgrade")
+    }
     const fetchInviEmails = async ()=>{
         const resp = await axios.get(`${process.env.NEXT_PUBLIC_URL}/api/invitation/get-emails`, {
             params: {

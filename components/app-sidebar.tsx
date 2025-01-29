@@ -210,6 +210,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       params: {orgId}
     })
     if(resp.status === 200){
+      localStorage.setItem("planType", resp.data.orgData.planType)
       return resp.data.orgData
     }
   }

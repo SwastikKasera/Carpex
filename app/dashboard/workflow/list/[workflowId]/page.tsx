@@ -7,11 +7,17 @@ import { useEffect, useState } from "react"
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 export default function Page({ params }: { params: { workflowId: string } }) {
   const [pageLoading, setPageLoading] = useState(true)
   const [workflowData, setWorkflowData] = useState([])
   const { toast } = useToast()
+  const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   useEffect(() => {
     const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
     const getWorkflow = async () => {

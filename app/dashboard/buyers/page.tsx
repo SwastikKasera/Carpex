@@ -14,6 +14,11 @@ import { Badge } from "@/components/ui/badge";
 export default function Page() {
   const [agentDetails, setAgentDetails] = useState([]);
   const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
+  const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const [formData, setFormData] = useState({
     orgId,
     companyName: "",
@@ -29,7 +34,6 @@ export default function Page() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
-  const router = useRouter();
 
   const handleInputChange = (e: any) => {
     setFormData({

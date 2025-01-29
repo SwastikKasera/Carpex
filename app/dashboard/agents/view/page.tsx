@@ -53,6 +53,10 @@ export default function Page() {
   const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState("")
   const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const { data: agents, isLoading, isError, refetch } = useQuery({
     queryKey: ["agents", searchTerm],
     queryFn: () => fetchAgents(searchTerm),

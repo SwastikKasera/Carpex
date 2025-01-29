@@ -31,6 +31,7 @@ import "react-quill/dist/quill.snow.css"
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card"
 import { Switch } from "@/components/ui/switch"
 import EmailTemplateDialog from "@/components/dialog-email-template"
+import { useRouter } from "next/navigation"
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false })
 
 // Quill toolbar options with custom font size dropdown
@@ -55,7 +56,11 @@ type PriceDetails = {
 
 export default function Page({ params }: { params: { workflowId: string } }) {
   const { toast } = useToast()
-  
+  const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   // State initialization similar to create workflow
   const [designPrices, setDesignPrices] = useState<Map<string, PriceDetails>>(new Map())
   const [buyerData, setBuyerData] = useState(new Map())

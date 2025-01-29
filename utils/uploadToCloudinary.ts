@@ -16,7 +16,7 @@ cloudinary.config({
 //   bytes: number;
 // }
 
-export async function uploadFileToCloudinary(file: File, filePath: string): Promise<string> {
+export async function uploadFileToCloudinary(file: File | string, filePath: string): Promise<string> {
   try {
     // Create FormData to send the file and upload details
     const formData = new FormData();

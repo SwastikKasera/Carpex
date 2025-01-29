@@ -47,6 +47,10 @@ export default function Page() {
   const [selectedTypes, setSelectedTypes] = useState<string[]>([])
   const router = useRouter()
 
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const toggleSelection = (type: string) => {
     setSelectedTypes((prevSelected) =>
       prevSelected.includes(type) ? prevSelected.filter((item) => item !== type) : [...prevSelected, type]

@@ -29,6 +29,10 @@ export default function Page() {
   const [workflowData, setWorkflowData] = useState([])
   const { toast } = useToast()
   const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
 
   const handleRedirect = (id: string) => {
     router.push(`/dashboard/workflow/list/${id}`)

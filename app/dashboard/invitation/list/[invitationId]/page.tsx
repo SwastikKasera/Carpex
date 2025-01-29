@@ -6,11 +6,17 @@ import { Loader } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
+import { useRouter } from "next/navigation"
 
 export default function Page({ params }: { params: { invitationId: string } }) {
   const [pageLoading, setPageLoading] = useState(true)
   const [inviList, setInviList] = useState([])
   const { toast } = useToast()
+  const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   useEffect(() => {
     const fetchList = async () => {
       setPageLoading(true)

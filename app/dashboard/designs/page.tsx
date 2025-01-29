@@ -8,11 +8,17 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useToast } from "@/hooks/use-toast"
 import axios from "axios"
 import { InfoIcon, Loader } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 export default function Page() {
   const { toast } = useToast()
   const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
+  const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const [formData, setFormData] = useState({
     orgId,
     designNo: "",

@@ -21,6 +21,7 @@ interface Email {
     createdAt: string
     emailSent: boolean
     emailSeen: boolean
+    pdflink: string
     pdfSeen: boolean
     updatedAt: string
 }
@@ -36,6 +37,10 @@ const fetchEmails = async () => {
 export default function Page() {
   const { toast } = useToast()
   const router = useRouter()
+  const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
+  if (planType === "basic") {
+    router.push("/dashboard/upgrade")
+  }
   const [openedEmail, setOpenedEmail] = useState(0)
 
   const { data: emails = [], isLoading, error } = useQuery({
@@ -124,6 +129,11 @@ export default function Page() {
               </p>
             </CardHeader>
             <CardFooter className="border-t p-2 flex items-center justify-end gap-2">
+              {emails[openedEmail]?.pdflink && 
+              <>
+                <Badge>{emails[openedEmail]?.pdflink}</Badge>
+              </>
+              }
               {emails[openedEmail]?.emailSent ? 
                 <Badge variant="secondary" className="bg-green-700 hover:bg-green-800">Sent</Badge> : 
                 <Badge variant="outline" className="bg-amber-600 hover:bg-yellow-700">Sent</Badge>
