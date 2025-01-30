@@ -32,8 +32,8 @@ const demoPrices = [
       "Gmail Integration",
       "25 GB Asset Storage",
     ],
-    monthlyPrice: 12500,
-    yearlyPrice: 150000,
+    monthlyPrice: 7500,
+    yearlyPrice: 90000,
     isMostPopular: false,
   },
   {
@@ -52,8 +52,8 @@ const demoPrices = [
       "Gmail Integration",
       "50 GB Asset Storage",
     ],
-    monthlyPrice: 14500,
-    yearlyPrice: 175000,
+    monthlyPrice: 8750,
+    yearlyPrice: 105000,
     isMostPopular: true,
   },
   {
@@ -73,8 +73,8 @@ const demoPrices = [
       "Gmail Integration",
       "100 GB Asset Storage",
     ],
-    monthlyPrice: 20800,
-    yearlyPrice: 250000,
+    monthlyPrice: 12500,
+    yearlyPrice: 150000,
     isMostPopular: false,
   },
 ];
@@ -131,7 +131,10 @@ export function PricingSection() {
                   <p className="h-12 text-sm leading-5 text-black/70 dark:text-white">
                     {price.description}
                   </p>
-                  <Badge className="bg-foreground text-background">Billed Annually</Badge>
+                  <Badge className="bg-foreground hover:bg-foreground/80 text-background">Billed Annually</Badge>
+                  <Badge variant="secondary" className="bg-[#ffd772] ml-2 text-black hover:bg-[#ffd772]">
+                  40 % Off
+                </Badge>
                 </div>
               </div>
 
