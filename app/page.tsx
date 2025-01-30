@@ -3,7 +3,7 @@ import Hero from "@/components/landing/hero"
 import { PricingSection } from "@/components/landing/pricing-section"
 import { cn } from "@/lib/utils"
 import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid"
-import { BellIcon, CalendarIcon, FileTextIcon, GlobeIcon, InputIcon } from "@radix-ui/react-icons"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Spotlight } from "@/components/ui/spotlight"
 import { Check, File, Keyboard, LucideIcon } from "lucide-react"
 import { ScrollProgress } from "@/components/ui/scroll-progress"
@@ -17,7 +17,7 @@ import { VelocityScroll } from "@/components/ui/scroll-based-velocity"
 import logo from "../assets/logo.svg"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 
 const items = [
@@ -174,13 +174,120 @@ export default function Web() {
             />
           </div>
         </div>
+        <section className="py-12">
+          <div className="container mx-auto px-4">
+            <h2 className="mb-8 text-center text-4xl font-bold">
+              Before & After PrudyAI
+            </h2>
+
+            <Card className="mb-12">
+              <CardHeader>
+                <CardTitle className="text-3xl">Traditional Process vs. PrudyAI</CardTitle>
+                <CardDescription className="text-lg">
+                  A direct comparison of how carpet manufacturers work now versus how they can work after adopting
+                  PrudyAI
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table className="text-base">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Aspect</TableHead>
+                      <TableHead>Current Scenario (Without PrudyAI)</TableHead>
+                      <TableHead>After Using PrudyAI</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <TableRow>
+                      <TableCell>Design Uniqueness</TableCell>
+                      <TableCell>Repeated, similar-looking designs due to limited ideas</TableCell>
+                      <TableCell>Fresh, AI-generated unique patterns tailored to your brand</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>Time to Find Inspiration</TableCell>
+                      <TableCell>Hours of scrolling Google, catalogs, and old designs</TableCell>
+                      <TableCell>AI generates new designs instantly, no need to search</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>Design Creation Time</TableCell>
+                      <TableCell>3-5 hours per design, often involving a designer</TableCell>
+                      <TableCell>10-15 minutes per design with AI</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>International Standards</TableCell>
+                      <TableCell>Designs may lack global appeal and modern trends</TableCell>
+                      <TableCell>AI learns from global trends, creating high-standard designs</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>Brochure (PPT) Creation</TableCell>
+                      <TableCell>Manually creating PPTs, PDFs, adding details, and formatting</TableCell>
+                      <TableCell>Auto-generated professional brochures in seconds</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>Buyer Outreach</TableCell>
+                      <TableCell>Manually sending emails and WhatsApp messages</TableCell>
+                      <TableCell>Automated email sending, tracking, and follow-ups</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>Lead Conversion</TableCell>
+                      <TableCell>Slow response times lead to lost buyers</TableCell>
+                      <TableCell>Smart follow-ups increase response rates and conversions</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>Revenue Potential</TableCell>
+                      <TableCell>Limited due to slow process and missed buyers</TableCell>
+                      <TableCell>2X-3X revenue growth with faster, smarter operations</TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-2xl">Business Impact: How PrudyAI Increases Revenue & Efficiency</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-8 md:grid-cols-2">
+                  <div>
+                    <h3 className="mb-4 text-xl font-semibold text-red-600">🔴 Before PrudyAI:</h3>
+                    <ul className="list-disc space-y-2 pl-5">
+                      <li>3-5 hours per design → Wasted time & effort</li>
+                      <li>Repetitive designs → Less buyer interest</li>
+                      <li>Slow buyer communication → Lost leads & lower conversions</li>
+                      <li>Missed international trends → Losing out on high-value markets</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h3 className="mb-4 text-xl font-semibold text-green-600">🟢 After PrudyAI:</h3>
+                    <ul className="list-disc space-y-2 pl-5">
+                      <li>10X faster design creation → Save time & focus on selling</li>
+                      <li>Unique AI-powered designs → Stand out in the market</li>
+                      <li>Automated follow-ups → Higher buyer engagement</li>
+                      <li>Professional brochures in seconds → Instant sharing, more conversions</li>
+                      <li>2X-3X revenue growth → More sales, less manual work</li>
+                    </ul>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
         <PricingSection />
-        <section className="grid md:grid-cols-2 grid-cols-1 gap-4 px-8">
+        <section className="grid grid-cols-1 gap-4 px-8 md:grid-cols-2">
           <Card className="w-full max-w-2xl p-6">
             <CardHeader className="flex-row items-start justify-between space-y-0 p-0">
-              <h2 className="font-serif md:text-3xl text-2xl">Basic</h2>
+              <h2 className="text-2xl md:text-3xl">
+                Basic{" "}
+                <Badge variant="secondary" className="bg-[#ffd772] text-lg font-bold text-black hover:bg-[#ffd772]">
+                  40 % Off
+                </Badge>
+              </h2>
               <div className="text-right">
-                <div className="text-4xl font-bold text-[#8ab312]">₹ 50,000</div>
+                <div className="">
+                  <del className="text-2xl font-bold text-red-500">₹ 50,000</del>
+                  <p className="text-4xl font-bold text-[#8ab312]">₹ 30,000</p>
+                </div>
               </div>
             </CardHeader>
             <CardContent className="mt-6 p-0">
@@ -197,7 +304,7 @@ export default function Web() {
                   <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#8ab312]">
                     <Check className="h-4 w-4 text-white" />
                   </div>
-                  <span>6 Months Validity</span>
+                  <span>12 Months Validity</span>
                 </li>
                 <li className="flex items-center gap-3">
                   <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#8ab312]">
@@ -222,9 +329,17 @@ export default function Web() {
           </Card>
           <Card className="col-span-1 w-full max-w-2xl p-6">
             <CardHeader className="col-span-1 flex-row items-start justify-between space-y-0 p-0">
-              <h2 className="font-serif md:text-3xl text-2xl">Professional</h2>
+              <h2 className="text-2xl md:text-3xl">
+                Professional{" "}
+                <Badge variant="secondary" className="bg-[#ffd772] text-lg font-bold text-black hover:bg-[#ffd772]">
+                  40 % Off
+                </Badge>
+              </h2>
               <div className="text-right">
-                <div className="text-4xl font-bold text-[#8ab312]">₹ 75,000</div>
+                <div className="">
+                  <del className="text-2xl font-bold text-red-500">₹ 75,000</del>
+                  <p className="text-4xl font-bold text-[#8ab312]">₹ 45,000</p>
+                </div>
               </div>
             </CardHeader>
             <CardContent className="mt-6 p-0">
@@ -241,7 +356,7 @@ export default function Web() {
                   <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#8ab312]">
                     <Check className="h-4 w-4 text-white" />
                   </div>
-                  <span>6 Months Validity</span>
+                  <span>12 Months Validity</span>
                 </li>
                 <li className="flex items-center gap-3">
                   <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#8ab312]">
