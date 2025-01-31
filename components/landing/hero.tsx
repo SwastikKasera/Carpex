@@ -32,11 +32,10 @@ const Hero = () => {
           </AnimatedGradientText>
           <Spotlight className="-top-40 left-0 md:-top-20 md:left-60" fill="white" />
             <h1 className="text-3xl font-extrabold lg:text-6xl">
-              Workflow <AuroraText>Automation</AuroraText> for Carpet Companies
+            <AuroraText>AI Powered</AuroraText> Carpet Design & Email Automation
             </h1>
           <p className="text-balance text-white lg:text-lg">
-            Are you tired of manually keeping track of designs, emails, and follow-ups? Do you struggle to create
-            personalized pitches and presentations for your clients?
+          Struggling to find design inspiration, track emails, and manage follow-ups? Prudy.ai automates AI-generated carpet designs, creates stunning brochures, and handles email follow-ups—saving you time and boosting buyer engagement.
           </p>
         </div>
         <InteractiveHoverButton onClick={handleOpenCal} className="bg-white text-primary border-white mt-4">Schedule Demo</InteractiveHoverButton>

@@ -4,17 +4,26 @@ import "../styles/tailwind.css"
 import ReactQueryProvider from "@/utils/ReactQuery"
 import { Metadata } from "next"
 export const metadata: Metadata = {
-  title: "Prudy.ai",
+  title: "Prudy.ai - AI-Powered Carpet Design & Email Automation",
+  description: "Prudy.ai helps carpet manufacturers create unique AI-generated designs, generate stunning brochures, and automate email follow-ups to increase buyer engagement.",
   twitter: {
     card: "summary_large_image",
+    title: "Prudy.ai - AI-Powered Carpet Design & Email Automation",
+    description: "Generate AI-powered carpet designs, create brochures, and automate email follow-ups to engage buyers and boost sales.",
+    images: ["https://res.cloudinary.com/dmqr8vdej/image/upload/v1738351529/open_graph_prudy_dvmcxp.png"],
   },
   openGraph: {
-    url: "https://next-enterprise.vercel.app/",
+    type: "website",
+    url: "https://prudyai.com",
+    title: "Prudy.ai - AI-Powered Carpet Design & Email Automation",
+    description: "Boost your carpet business with AI-generated designs, automated brochures, and smart email follow-ups.",
+    siteName: "Prudy.ai",
     images: [
       {
+        url: "https://res.cloudinary.com/dmqr8vdej/image/upload/v1738351529/open_graph_prudy_dvmcxp.png",
         width: 1200,
         height: 630,
-        url: "https://raw.githubusercontent.com/Blazity/next-enterprise/main/.github/assets/project-logo.png",
+        alt: "Prudy.ai - AI-Powered Carpet Design & Email Automation",
       },
     ],
   },
