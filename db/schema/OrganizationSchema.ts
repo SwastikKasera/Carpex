@@ -61,7 +61,7 @@ const OrganizationSchema = new Schema({
     },
     credits:{
         type: Number,
-        default: 10
+        default: 3
     },
     teamList: [{
         type: mongoose.Schema.Types.ObjectId,
