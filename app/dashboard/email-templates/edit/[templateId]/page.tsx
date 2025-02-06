@@ -131,7 +131,7 @@ export default function Page({params}:{params:{templateId:string}}) {
   return (
     <div className="p-6">
       <div className="pb-4">
-        <h1 className=" text-2xl font-bold">Create Email Templates</h1>
+        <h1 className=" text-2xl font-bold">Edit Email Templates</h1>
       </div>
       <div className="grid grid-cols-1 gap-4">
         <div>
@@ -152,11 +152,13 @@ export default function Page({params}:{params:{templateId:string}}) {
               <SelectValue placeholder="Select email type" />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="primary">Primary</SelectItem>
               <SelectItem value="mail_seen">Mail Seen</SelectItem>
               <SelectItem value="mail_not_seen">Mail Not Seen</SelectItem>
               <SelectItem value="attach_opened">Attachment Opened</SelectItem>
               <SelectItem value="attach_not_opened">Attachment Not Opened</SelectItem>
               <SelectItem value="invitation">Invitation</SelectItem>
+              <SelectItem value="other">Other</SelectItem>
             </SelectContent>
           </Select>
         </div>
