@@ -8,8 +8,8 @@ import { GenCarpetDesigns } from "@/db/schema/GenCarpetDesign"
 import { Organization } from "@/db/schema/OrganizationSchema"
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
-// const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" })
-const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" })
+const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-001" })
+// const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" })
 
 export async function POST(req: NextRequest) {
   const formData = await req.formData()
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     }
     try {
       const bufferImage = await image.arrayBuffer()
-      const basePrompt = `I have provided you an carpet design. Give me only prompt in single para contain all details to generate image on FLUX .1 model. Just give me pure prompt of length of min 30 words, no other text should be there`
+      const basePrompt = `I have provided you an carpet design. Give me only prompt in single para contain all details to generate carpet image on a living or drawing room on FLUX .1 model. Understand the carpet pattern either its traditional, contemporary or modern, based on that give me prompt. Just give me pure prompt of length of min 30 words, no other text should be there`
       const result = await model.generateContent([
         {
           inlineData: {
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
       console.log("resp", resp)
 
     } catch (error) {
-      console.log("////= error in gemini api ////=")
+      console.log("////= error in gemini api ////=", error)
       return NextResponse.json({
         msg:"Error in gemini api",
         error
