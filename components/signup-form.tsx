@@ -29,6 +29,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
   .object({
     orgName: z.string().min(1, { message: "Name is required" }),
     orgEmail: z.string().email({ message: "Invalid email address" }),
+    orgCode: z.string().regex(/^[A-Z]{5}$/, "Only letters are allowed"),
     orgPassword: z
       .string()
       .min(8, { message: "Password must be at least 8 characters long" })
@@ -55,13 +56,13 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
     const { name, value } = e.target
     setFormData((prev) => ({
       ...prev,
-      [name]: value,
+      [name]: name === "orgCode" ? value.toUpperCase() : value,
     }))
   }
   const router = useRouter()
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const { error } = formDataZod.safeParse(formData)
+    const { error, data:zodFormData } = formDataZod.safeParse(formData)
     if(error){
         const errorMessages = error.errors.map((err:any) => err.message).join(". \n");
         toast({
@@ -73,7 +74,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
     }
     try {
         setPageLoading(true)
-        const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/user/signup`, {data: formData})
+        const resp = await axios.post(`${process.env.NEXT_PUBLIC_URL}/api/user/signup`, {data: zodFormData})
         if(resp.status === 200){
             localStorage.setItem("orgId", resp.data.orgid)
             toast({
@@ -195,6 +196,8 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                   placeholder="Enter your company code"
                   value={formData.orgCode}
                   onChange={handleChange}
+                  maxLength={5}
+                  minLength={5}
                   required
                 />
               </div>

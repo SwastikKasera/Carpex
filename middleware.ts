@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { jwtVerify } from "jose"
 
-const PUBLIC_URL = ["/sitemap.xml", "/api/health", "/api/track/invitation", "/api/track/pdf-opened", "/api/track/email-seen", "/api/gmail/exchange", "/api/gmail", "/api/gmail", "/gmail/connect", "/gmail", "/api/upload", "/api/pdf", "/api/user/login","/api/user/signup", "/", "/login", "/signup", "reset-password", "/contact", "/about", "privacy-policy", "/terms-and-condition", "/api/load-db-model"]
+const PUBLIC_URL = ["/sitemap.xml", "/api/health", "/api/track/invitation", "/api/track/pdf-opened", "/api/track/email-seen", "/api/gmail/exchange", "/api/gmail", "/api/gmail", "/gmail/connect", "/gmail", "/api/upload", "/api/pdf", "/api/user/login","/api/user/signup", "/", "/login", "/signup", "reset-password", "/contact", "/about", "/privacy-policy", "/terms-of-service", "/api/load-db-model"]
 
 export default async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
