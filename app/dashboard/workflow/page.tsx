@@ -32,6 +32,9 @@ import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/c
 import { Switch } from "@/components/ui/switch"
 import EmailTemplateDialog from "@/components/dialog-email-template"
 import { useRouter } from "next/navigation"
+import style_1 from "@/assets/style_1.png"
+import style_3 from "@/assets/style_3.png"
+import Image from "next/image"
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false })
 
 // Quill toolbar options with custom font size dropdown
@@ -57,6 +60,7 @@ type PriceDetails = {
 export default function Page() {
   const { toast } = useToast()
   const router = useRouter()
+  const [designTemplate, setDesignTemplate] = useState("")
   const planType = typeof window !== 'undefined' ? localStorage.getItem("planType") : null;
   if (planType === "basic") {
     router.push("/dashboard/upgrade")
@@ -368,7 +372,7 @@ export default function Page() {
   const handlePreview = async ()=>{
     const pdfPayload = {
       designData: formatDesignData(designPrices),
-      pdfTemplateId: "3",
+      pdfTemplateId: `${designTemplate}`,
       orgId
     }
     console.log("pdfPayload", pdfPayload)
@@ -430,7 +434,7 @@ export default function Page() {
         // }] : formatBuyerData(buyerData, agentData),
         agentData: sendDirectToAgent ? directAgentData : { agentIds: [], agentEmail: []},
         designData: formatDesignData(designPrices),
-        pdfTemplateId: "3", // Default template ID
+        pdfTemplateId: `${designTemplate}` || "3", // Default template ID
         addAgentInCc: true,
         sendDirectToAgent: sendDirectToAgent,
         directAgentEmailData: {
@@ -531,14 +535,18 @@ export default function Page() {
         </div>
         <Dialog>
           <DialogTrigger>
-            <Button variant="default">Select Sample Design</Button>
+            <Button variant="default">{designTemplate === "" ? "Select Sample Design" : `Selected: style_${designTemplate}`}</Button>
           </DialogTrigger>
           <DialogContent className="h-4/5 min-w-[1000px]">
             <ScrollArea className="h-4/5">
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Iusto magnam unde itaque laudantium voluptatem
-              earum accusantium odit voluptate optio, ipsam aliquam sed repellendus in quia! Fuga cupiditate vel commodi
-              amet, veniam maiores alias, eius maxime in provident dignissimos esse vitae. Laborum soluta ipsum ut aut?
-              Officia autem quo deserunt totam?
+              <div className="flex justify-start items-start gap-4">
+                <DialogTrigger>
+                  <Image onClick={()=> setDesignTemplate("3")} width={300} height={300} src={style_3} alt="style_3" className="cursor-pointer rounded-md hover:opacity-80 transition-opacity"/>
+                </DialogTrigger>
+                <DialogTrigger>
+                  <Image onClick={()=> setDesignTemplate("1")} width={300} height={300} src={style_1} alt="style_1" className="cursor-pointer rounded-md hover:opacity-80 transition-opacity"/>
+                </DialogTrigger>
+              </div>
             </ScrollArea>
           </DialogContent>
         </Dialog>

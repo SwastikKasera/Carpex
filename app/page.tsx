@@ -15,10 +15,12 @@ import { Calendar, Mail, PieChart, Shield, Sparkles, UserCheck, Send } from "luc
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { VelocityScroll } from "@/components/ui/scroll-based-velocity"
 import logo from "../assets/logo.svg"
+import icon_logo from "@/assets/icon_logo.png"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import Link from "next/link"
 
 const items = [
   {
@@ -69,10 +71,15 @@ export default function Web() {
       <ScrollProgress />
       <div className="bg-secondary/60">
         <header className="font-md bg-primary-foreground text-black">
-          <div className="container mx-auto flex flex-col flex-wrap items-center p-5 md:flex-row">
+          <div className="container mx-auto flex flex-col flex-wrap justify-between items-center p-5 md:flex-row">
             <a href="/" className="title-font mb-4 flex items-center font-medium text-gray-900 md:mb-0">
-              <Image width={150} height={50} src={logo} alt="LOGO" />
+              <Image width={50} height={50} src={icon_logo} alt="LOGO" />
+              <h2 className="text-3xl font-semibold ml-2">Prudy.ai</h2>
             </a>
+            <div className="flex justify-end items-center gap-2 font-semibold">
+              <Link href="/privacy-policy">Privacy Policy</Link>
+              <Link href="/terms-of-service">Terms of Service</Link>
+            </div>
           </div>
         </header>
         <Hero />
@@ -435,10 +442,13 @@ export default function Web() {
               href="/"
               className="title-font flex items-center justify-center font-medium text-foreground md:justify-start"
             >
-              <Image width={150} height={50} src={logo} alt="LOGO" />
+              <div className="flex justify-start items-center">
+                <Image width={50} height={50} src={icon_logo} alt="LOGO" />
+                <h2 className="text-3xl text-black font-semibold ml-2">Prudy.ai</h2>
+              </div>
               <span className="ml-3 text-black">&copy; Copyright - All rights reserved</span>
             </a>
-            <p className="text-black">getprudyai@gmail.com</p>
+            <p className="text-black">help@prudyai.com</p>
           </div>
         </footer>
       </div>
