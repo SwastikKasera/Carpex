@@ -186,7 +186,7 @@ pulsecron.define("send-gmail", async (job: any, done: any) => {
   const googleCred = await GetGoogleAccessToken(orgId)
   
   try {
-    const addedTrackingInBody = `${templateBody} 
+    const addedTrackingInBody = `${replacedBody} 
     <p><br></p>
     <p>Please find the attachment of designs here: 
       <a href="${process.env.NEXT_PUBLIC_URL}/api/track/pdf-opened?link=${encodeURIComponent(pdfLink)}&emailId=${emailId}">
