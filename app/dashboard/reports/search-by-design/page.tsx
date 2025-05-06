@@ -65,13 +65,13 @@ export default function Page() {
     },
   })
 
-  console.log("designs", designs)
+  // console.log("designs", designs)
 
   const allDesigns = useMemo(() => {
     return designs?.pages.flatMap((page) => page.designs) ?? [];
   }, [designs]);
 
-  console.log("allDesigns", allDesigns)
+  // console.log("allDesigns", allDesigns)
   const filteredDesigns = useMemo(() => {
     if (!allDesigns) return []
 
