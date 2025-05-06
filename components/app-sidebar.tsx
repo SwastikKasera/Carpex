@@ -75,6 +75,10 @@ const data = {
         {
           title: "Generate Design By AI",
           url: "/dashboard/designs/generate",
+        },
+        {
+          title: "View All GenAI Designs",
+          url: "/dashboard/designs/view-ai-designs",
         }
       ],
     },

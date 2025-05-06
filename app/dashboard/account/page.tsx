@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Mail, Globe, Phone, Calendar, Settings, UserPlus, Users, Loader } from 'lucide-react';
+import { Mail, Globe, Phone, Calendar, Settings, UserPlus, Users, Loader, Image } from 'lucide-react';
 import { format } from 'date-fns';
 
 export default function Page() {
@@ -50,7 +50,8 @@ export default function Page() {
     planType,
     accountType,
     planExpiresAt,
-    team
+    team,
+    credits
   } = data;
 
   const usedStorageGB = (usedStorage / 1000**3).toFixed(2);
@@ -82,11 +83,11 @@ export default function Page() {
           <div className="space-y-6">
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Storage</CardTitle>
+                <CardTitle className="text-sm text-color-5 font-medium">Storage</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  <div className="flex justify-between text-2xl font-semibold">
+                  <div className="flex justify-between text-2xl font-medium">
                     <span>{storagePercentage}%</span>
                     <span className="text-sm font-normal pt-2">of {totalStorageGB}GB</span>
                   </div>
@@ -103,7 +104,7 @@ export default function Page() {
 
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Plan Details</CardTitle>
+                <CardTitle className="text-sm text-color-5 font-medium">Plan Details</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-1">
@@ -114,6 +115,16 @@ export default function Page() {
                 <div className="flex items-center gap-2 text-sm">
                   <Calendar className="h-4 w-4" />
                   <strong>Expires :</strong> {format(planExpiresAt, "dd MMMM yyyy")}
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm text-color-5 font-semibold">Image Credits</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-1">
+                <div className="text-xl capitalize font-semibold"> Credit: {credits}</div>
                 </div>
               </CardContent>
             </Card>
