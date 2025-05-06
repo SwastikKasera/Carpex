@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { encryptGmailToken } from "@/utils/EncryptDecrypt";
 import { Gmail } from "@/db/schema/GmailSchema";
 import connectDB from "@/db/connection";
-
+export const dynamic = 'force-dynamic';
 export async function POST(req: NextRequest) {
   const oauth2Client = new google.auth.OAuth2(
     process.env.GOOGLE_CLIENT_ID,
