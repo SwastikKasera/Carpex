@@ -5,7 +5,7 @@ import { Organization } from "@/db/schema/OrganizationSchema";
 import connectDB from "@/db/connection";
 import { Team } from "@/db/schema/TeamSchema";
 import moment from "moment";
-
+export const dynamic = 'force-dynamic';
 const JWT_SECRET = process.env.JWT_SECRET!
 
 export async function POST(req: NextRequest) {
