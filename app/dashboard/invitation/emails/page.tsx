@@ -36,7 +36,8 @@ export default function Page(){
     const {data, isLoading, isError} = useQuery({
         queryFn: fetchInviEmails,
         queryKey: ['invitation-email'],
-        staleTime: 15*60*1000
+        staleTime: 15*60*1000,
+        retry: 3
     })
     if (isLoading) {
         return (
