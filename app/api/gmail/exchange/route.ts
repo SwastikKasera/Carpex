@@ -11,6 +11,8 @@
 //     process.env.GOOGLE_REDIRECT_URL
 //   );
 
+import { NextRequest, NextResponse } from "next/server";
+
 //   console.log("working on gmail/exchange api")
 //   try {
 //     const body: any = await req.json();
@@ -93,3 +95,7 @@
 //     );
 //   }
 // }
+
+export async function POST(req: NextRequest) {
+  return NextResponse.json({ msg: "Gmail exchange API is working" }, { status: 200 });
+}
