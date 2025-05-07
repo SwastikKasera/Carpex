@@ -18,13 +18,11 @@ function Page() {
       try{
         const orgId = typeof window !== 'undefined' ? localStorage.getItem("orgId") : null;
         setIsLoading(true)
-        if(!code){
-          setIsError(true)
-          return
-        }
+        console.log("calling gmail/exchange")
         const connectGmail = await axios.post("/api/gmail/exchange", { code, orgId })
         // console.log(connectGmail.data)
       }catch(error){
+        console.log("error in gmail exchange", error)
         setIsError(true)
       } finally {
         setIsLoading(false)

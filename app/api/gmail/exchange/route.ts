@@ -11,6 +11,7 @@ export async function POST(req: NextRequest) {
     process.env.GOOGLE_REDIRECT_URL
   );
 
+  console.log("working on gmail/exchange api")
   try {
     const body: any = await req.json();
     console.log("Request Body:", body);
