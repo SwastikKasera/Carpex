@@ -28,11 +28,11 @@ export async function POST(req: NextRequest) {
                 msg:"Your Plan Validity is expired. Contact us!"
             }, {status: 400})
         }
-        if(getOrg.accountType === "block"){
-            return NextResponse.json({
-                msg: "Admin has blocked your account. Contact Us"
-            }, {status: 401})
-        }
+        // if(getOrg.accountType === "block"){
+        //     return NextResponse.json({
+        //         msg: "Admin has blocked your account. Contact Us"
+        //     }, {status: 401})
+        // }
         if (getOrg) {
             // Organization login
             const isPasswordValid = await bcrypt.compare(password, getOrg.orgPassword);

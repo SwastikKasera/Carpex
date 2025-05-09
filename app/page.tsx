@@ -77,8 +77,7 @@ export default function Web() {
               <h2 className="text-3xl font-semibold ml-2">Prudy.ai</h2>
             </a>
             <div className="flex justify-end items-center gap-2 font-semibold">
-              <Link href="/privacy-policy">Privacy Policy</Link>
-              <Link href="/terms-of-service">Terms of Service</Link>
+              <Link href={"/login"}><Button>Login</Button></Link>
             </div>
           </div>
         </header>

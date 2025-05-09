@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
     }
     await connectDB()
     // @ts-ignore
-    const images = await GenCarpetDesigns.find({ orgId }, {url:1}).sort({ createdAt: -1 })
+    const images = await GenCarpetDesigns.find({ orgId }, {url:1, createdAt:1}).sort({ createdAt: -1 })
     
     try {
         if (!images || images.length === 0) {
