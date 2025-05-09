@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { jwtVerify } from "jose"
 
-const PUBLIC_URL = ["/sitemap.xml", "/api/health", "/api/track/invitation", "/api/track/pdf-opened", "/api/track/email-seen", "/api/gmail/exchange", "/api/gmail", "/api/gmail", "/gmail/connect", "/gmail", "/api/upload", "/api/pdf", "/api/user/login","/api/user/signup", "/", "/login", "/signup", "reset-password", "/contact", "/about", "/privacy-policy", "/terms-of-service", "/api/load-db-model"]
-
+const PUBLIC_URL = ["/sitemap.xml", "/api/health", "/api/track/invitation", "/api/track/pdf-opened", "/api/track/email-seen", "/api/gmail/exchange", "/api/gmail", "/api/gmail", "/gmail/connect", "/gmail", "/api/upload", "/api/pdf", "/api/user/login","/api/user/signup", "/", "/login", "/signup", "/reset-password", "/contact", "/about", "/privacy-policy", "/terms-of-service", "/api/load-db-model", "/forgot-password", "/api/user/forgot-password", "/api/user/reset-password"]
+const jwtSecret = process.env.JWT_SECRET!
 export default async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   console.log("Middleware executed for path:", pathname)
@@ -129,7 +129,7 @@ export default async function middleware(request: NextRequest) {
 
   try {
     // Verify the JWT token using jose
-    const { payload } = await jwtVerify(token, new TextEncoder().encode(process.env.JWT_SECRET))
+    const { payload } = await jwtVerify(token, new TextEncoder().encode(jwtSecret))
 
     // Modify the request headers to include the user information from the token
     const requestHeaders = new Headers(request.headers)

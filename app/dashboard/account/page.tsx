@@ -109,7 +109,6 @@ export default function Page() {
               <CardContent className="space-y-4">
                 <div className="space-y-1">
                   <div className="text-2xl capitalize font-semibold">{planType}</div>
-                  <div className="text-sm capitalize">{accountType}</div>
                 </div>
                 <Separator />
                 <div className="flex items-center gap-2 text-sm">
@@ -166,7 +165,7 @@ export default function Page() {
               </CardContent>
             </Card>
 
-            <Card>
+            {/* <Card>
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div>
@@ -178,7 +177,6 @@ export default function Page() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
-                  {/* Invite Form */}
                   <form onSubmit={handleInvite} className="flex gap-4 items-end">
                     <div className="flex-1">
                       <label className="text-sm font-medium mb-2 block">Invite Team Member</label>
@@ -202,8 +200,6 @@ export default function Page() {
                   </form>
 
                   <Separator />
-
-                  {/* Team List */}
                   <div className="space-y-4">
                     {team?.map((member:any, index:number) => (
                       <div key={index} className="flex items-center justify-between py-2">
@@ -223,7 +219,7 @@ export default function Page() {
                   </div>
                 </div>
               </CardContent>
-            </Card>
+            </Card> */}
           </div>
         </div>
       </div>

@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     }
     try {
       const bufferImage = await image.arrayBuffer()
-      const basePrompt = `I have provided you an carpet design. Give me only prompt in single para contain all details to generate carpet image on a living or drawing room on FLUX .1 model. Understand the carpet pattern either its traditional, contemporary or modern, based on that give me prompt. Just give me pure prompt of length of min 30 words, no other text should be there`
+      const basePrompt = `I have provided you an carpet design. Give me only prompt in single para contain all details to generate carpet image on a living or drawing room on FLUX .1 model. Understand the carpet pattern either its traditional or modern, based on that give me prompt. Just give me pure prompt of length of min 50 words, no other text should be there. Try to make it as much descriptive as possible.`
       const result = await model.generateContent([
         {
           inlineData: {
@@ -54,12 +54,12 @@ export async function POST(req: NextRequest) {
     let fluxResponse
     try {
       fluxResponse = await axios.post("https://api.studio.nebius.ai/v1/images/generations", {
-        model: "black-forest-labs/flux-schnell",
+        model: "black-forest-labs/flux-dev",
         response_format: "url",
         response_extension: "png",
         width: 1024,
         height: 1024,
-        num_inference_steps: 16,
+        num_inference_steps: 50,
         negative_prompt: "",
         seed: -1,
         prompt: resp,
@@ -67,11 +67,11 @@ export async function POST(req: NextRequest) {
         headers:{
           Authorization: `Bearer ${process.env.NEBIUS_API_KEY}`
         },
-        timeout: 15000
+        timeout: 20000
       })
     } catch (error) {
       return NextResponse.json({
-        msg:"Error in nebius api",
+        msg:"Error in image generation...",
         error
       },{status:503})
     }
